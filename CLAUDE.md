@@ -8,7 +8,7 @@ DataForge team entry for the 数智竞技·开发者挑战赛 track **跨域数�
 
 Development window: **2026-12-07 18:00 → 2026-12-10 17:59** (Asia/Shanghai). The dev machine's clock is Pacific Time (Beijing = machine time + 16 h).
 
-**Gate 1 outcome (PLAN.md §0): the main study runs on NYC, not Jinan.** Jinan's only open trip source covers ~36 usable hours, so the main study uses NYC TLC taxi zones × hours. The other sources are Open-Meteo Previous Runs (`wfc`), IEM ASOS (`wobs`), EPA AirNow (`aq`), OSM `new-york-250101` (`geo`) and US federal holidays (`hol`). Jinan is a data-audit pilot chapter. `configs/default.yaml` (`study.city: nyc`) drives the clean, align, ingest and report stages.
+**Main study: Jinan (decision 2026-12-08, user: Chinese city only; the NYC prototype is archived in `configs/nyc_legacy.yaml`).** Target is 网约车交易订单信息 (有条件开放; needs `JN_CLIENT_ID`/`JN_SECRET` in `.env`, fetched by `python -m jinanflow.ingest.jinan_orders probe|fetch|extract`), aggregated to H3 res-7 cells × hours, 2025-01-03..06-21. External sources: Open-Meteo Previous Runs (`wfc`), Meteostat station 54823 (`wobs`, t−1), portal air quality (`aq`, 49 h lag from measured publication latency, late records masked), OSM Shandong 2025-01-01 + portal bus stops (`geo`), 2025 holidays with 调休 workdays (`hol`). Anything derived from the orders (incl. `release/`) must never reach the public repo. Pipeline changes can be smoke-tested on synthetic orders with a scratch config whose `paths` (incl. `release`, `generated_docs`) point outside the repo.
 
 Reference documents in the repo root:
 - `PLAN.md` is the current execution plan: data-source tiers and catalog IDs, design, schedule with go/no-go gates, and the deliverables checklist. Where it differs from `项目预案.md`, `PLAN.md` wins. Note that every Jinan trip dataset with pickup locations is 有条件开放 except 出租车定位巡航历史数据GPS.
@@ -57,7 +57,7 @@ python -m jinanflow.provenance verify
   - `docs/数据说明.md`, `docs/技术报告.md`, `docs/分析报告.md`: Chinese reports.
   - `reports/`: generated tables, figures and `results.md`.
   - `docs/generated/`: field dictionary and provenance appendix.
-- **Windows quirk.** libosmium can't open non-ASCII paths (the repo lives under `组内项目`). `clean/nyc._ascii_path` works around it.
+- **Windows quirk.** libosmium can't open non-ASCII paths (the repo lives under `组内项目`). `clean/nyc._ascii_path` works around it (also used by `clean/jinan.py`); LightGBM models are saved via `model_to_string` for the same reason.
 
 ## Competition rules (breaking them invalidates results)
 

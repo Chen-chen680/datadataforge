@@ -1,18 +1,16 @@
-# JinanFlow: cross-domain fusion for next-hour taxi demand
+# JinanFlow: cross-domain fusion for next-hour ride-hailing demand in Jinan
 
 DataForge's entry for 数智竞技·开发者挑战赛, track **跨域数据集融合（城市治理行业）**.
 
-The pipeline fuses NYC TLC taxi pickups with day-ahead weather forecasts, station meteorology, air quality, OpenStreetMap facilities and the holiday calendar. The result is a **taxi-zone × hour panel**. A model then predicts next-hour pickups per zone, and each source's contribution is measured against a baseline that uses only trip history. The fusion is evaluated under strict rules:
+The pipeline fuses **Jinan (济南) ride-hailing pickups** with day-ahead weather forecasts, station meteorology, air quality, OpenStreetMap and portal facilities, and the Chinese holiday calendar (including 调休 make-up workdays). The result is an **H3 cell × hour panel**. A model then predicts next-hour pickups per cell, and each source's contribution is measured against a baseline that uses only trip history. The fusion is evaluated under strict rules:
 - the split is chronological only;
-- no feature uses information that wasn't available at forecast time;
+- no feature uses information that wasn't available at forecast time. For example, air quality enters with a 49 h lag because the portal publishes it 26–48 h late;
 - every experiment uses the same frozen model.
-
-Jinan was the original target. Its only openly available trip source covers about 36 usable hours, so it became a data-audit pilot (`docs/数据说明.md` §8, `PLAN.md` §0).
 
 | Deliverable | Where |
 |---|---|
-| 1. Fused dataset (Parquet, v1.0) | `release/v1.0/` (panel + zone table + `MANIFEST.json` with rows, time range and SHA-256) |
-| 2. Data description | `docs/数据说明.md` + generated `docs/generated/data_appendix.md`, `field_dictionary.csv` |
+| 1. Fused dataset (Parquet, v1.0) | `release/v1.0/`: panel, cell table and `MANIFEST.json` with rows, time range and SHA-256. **Submission package only.** It is derived from 有条件开放 data, so it is git-ignored. |
+| 2. Data description | `docs/数据说明.md`, plus the generated `docs/generated/data_appendix.md` and `field_dictionary.csv` |
 | 3. Technical report (≤ 10 pages) | `docs/技术报告.md` |
 | 4. Code, config, run guide | `src/jinanflow/`, `configs/`, this README |
 | 5. Comparison tables (overall and per condition) | `reports/results.md`, `reports/tables/*.csv` |
@@ -28,34 +26,51 @@ uv pip install --python .venv/Scripts/python.exe -e ".[dev]"   # Linux/macOS: .v
 # or: conda env create -f environment.yml && conda activate jinanflow
 ```
 
-Exact versions used for the reported results: `requirements-lock.txt` (`uv pip install -r requirements-lock.txt`). Dependencies (from `pyproject.toml`): pandas, pyarrow, geopandas, shapely, h3, duckdb, lightgbm, scikit-learn, scipy, matplotlib, osmium, requests, pyyaml and chinesecalendar. `pytest` is installed with the dev extra.
+Exact versions used for the reported results are in `requirements-lock.txt`. Main dependencies: pandas, pyarrow, geopandas, shapely, h3, duckdb, lightgbm, scipy, matplotlib, osmium, requests, pyyaml, python-dotenv. `pytest` comes with the dev extra. Extracting the portal RAR archives needs 7-Zip on PATH.
+
+## Access to the target data
+
+网约车交易订单信息 is **有条件开放** on data.jinan.gov.cn. After the application is approved, put the token in a git-ignored `.env`:
+
+```bash
+cp .env.example .env     # fill JN_CLIENT_ID and JN_SECRET (data.jinan.gov.cn → 用户中心 → 我的令牌)
+python -m jinanflow.ingest.jinan_orders probe      # one page: payload keys, field mapping, total
+python -m jinanflow.ingest.jinan_orders fetch      # raw pages -> data/raw/jinan_ride_hailing_orders/pages (resumable)
+python -m jinanflow.ingest.jinan_orders extract    # de-identified -> data/interim/orders.parquet
+```
+
+Only pickup time, pickup lon/lat, drop-off time, district code, settlement status and a salted vehicle hash leave the raw pages. The vehicle hash is used for de-duplication only. Plates, addresses and company IDs are never written out.
 
 ## Run
 
 ```bash
-pytest                                              # 49 tests: leakage, availability, DST, folds, panel integrity, ...
+pytest                                              # leakage, availability lags, AQ publication masking, 调休, datum detection, folds, ...
 python -m jinanflow.pipeline --stage all --dry-run  # every stage with its inputs and outputs
 
-# A) full reproduction from the internet (downloads ~1 GB, needs no credentials)
+# A) full reproduction (needs the approved order data above; everything else downloads without credentials)
+python -m jinanflow.ingest.jinan_portal download jinan_air_quality_online && python -m jinanflow.clean.aq
+python -m jinanflow.ingest.jinan_portal download jinan_bus_stops --match 202504231614.csv
 python -m jinanflow.pipeline --stage all
 
 # B) reviewer path: start from the released fused panel, no raw data needed
-python -m jinanflow.pipeline --stage all --from-panel release/v1.0/nyc_taxi_fused_panel_v1.0.parquet
+python -m jinanflow.pipeline --stage all --from-panel release/v1.0/jinan_ridehailing_fused_panel_v1.0.parquet
 
 python -m jinanflow.provenance verify               # re-hash every raw file against provenance/files.yaml
 ```
+
+The OSM Shandong snapshot (`shandong-250101.osm.pbf`, 61 MB, Geofabrik) goes to `data/raw/osm_shandong_20250101/`. The `ingest` stage downloads Open-Meteo and Meteostat.
 
 The stages run in this order. Each one can be run alone with `--stage <name>`.
 
 | # | Stage | Reads | Writes | Runtime ⏱ |
 |---|---|---|---|---|
-| 0 | provenance | `data/raw/**`, `provenance/files.yaml` | checksum verification | see below |
-| 1 | ingest | the internet (TLC, IEM, AirNow, Geofabrik, Open-Meteo) | `data/raw/<source_id>/`, `provenance/files.yaml` | |
-| 2 | clean | `data/raw` | `data/interim/*.parquet`, `data/processed/cells.*` | |
+| 0 | provenance | `data/raw/**`, `provenance/files.yaml` | checksum verification | |
+| 1 | ingest | the internet (Open-Meteo, Meteostat) | `data/raw/<source_id>/`, `provenance/files.yaml` | |
+| 2 | clean | orders extract, portal files, OSM | `data/interim/*.parquet`, `data/processed/cells.*`, `data/interim/qc/*.json` | |
 | 3 | align | interim tables, Open-Meteo JSON | `data/processed/panel.parquet`, `release/v1.0/` | |
 | 4 | qc | panel | `reports/qc_metrics.json`, `reports/tables/qc_*.csv` | |
 | 5 | features | panel (or `--from-panel`) | `data/features/features.parquet` | |
-| 6 | train | features, `configs/experiments.yaml` | `data/runs/<config_hash>/` (predictions, models, outage, rolling) | |
+| 6 | train | features, `configs/experiments.yaml` | `data/runs/<config_hash>/` (predictions, models, outage, rolling; checkpointed, resumable) | |
 | 7 | evaluate | runs | `reports/tables/*.csv`, `reports/eval_summary.json` | |
 | 8 | report | tables | `reports/figures/*.png`, `reports/results.md`, `docs/generated/*` | |
 
@@ -63,11 +78,11 @@ Every output is stamped with the config hash and the git commit (`Config.hash`, 
 
 ## Configuration
 
-- `configs/default.yaml`: study area, period, split, rolling folds, availability lags, model parameters, evaluation slices.
+- `configs/default.yaml`: study area, period, H3 resolution, split, rolling folds, availability lags, model parameters, evaluation slices.
 - `configs/experiments.yaml`: the ablation, as lists of feature-group prefixes.
 - `configs/semantic_map.yaml`: OSM tag → functional class.
 - `configs/field_dictionary.yaml`: field definitions.
-- `configs/holidays_us_2025.csv`: the holiday table.
+- `configs/holidays_cn_2025.csv`: 2025 holidays and 调休 workdays (国办发明电〔2024〕12号).
 
 Feature columns are named `<group>__<feature>`:
 
@@ -75,15 +90,13 @@ Feature columns are named `<group>__<feature>`:
 |---|---|---|
 | `g0` | Pickup lags 1/2/3/24/48/168 h, rolling means, neighbour and city lags, hour, weekday, weekend | Trip history up to h−1; timestamp fields |
 | `wfc` | Day-ahead forecasts (Open-Meteo `*_previous_day1`) | Each value was issued ≥ 24 h before its valid hour |
-| `wobs` | ASOS station observations at h−1 | METAR at HH:51 is disseminated within minutes |
-| `aq` | AirNow PM2.5, O3, NO2 at h−2 | The hourly value is posted after its hour closes |
-| `geo` | OSM 2025-01-01 facility counts and densities, distance to centre | The snapshot predates the study period |
-| `hol` | Federal holiday, day before, day after | Published calendar |
-| `ref_*` | ERA5 reanalysis and same-hour observations | **Not available.** Used only in the labelled reference experiments R1/R2 |
+| `wobs` | Station 54823 observations at h−1 | SYNOP for HH:00 is disseminated within minutes |
+| `aq` | PM2.5, PM10, O3, NO2, SO2, CO at h−49, plus their 24 h means | The portal's measured publication latency is p99 47.1 h. Records published after use are also masked. |
+| `geo` | OSM 2025-01-01 facility counts/densities, portal bus stops (2025-04-23), distance to 泉城广场 | OSM predates the period; the bus-stop snapshot predates validation and test |
+| `hol` | Holiday, day before/after, position in a holiday block, 调休 workday | Published calendar |
+| `ref_*` | ERA5 reanalysis and same-hour observations | **Not available.** Used only in the labelled reference experiments R1/R2. |
 
-**Model: gated residual fusion.** A frozen LightGBM backbone (Tweedie, G0 features only) is shared by every experiment. Each experiment continues boosting from the backbone's raw scores using its own columns. All experiments use the same parameters, with early stopping on validation. A source without transferable signal stops after a few trees and leaves the forecast at the backbone.
-
-We use this design because, on validation, a naive single model over all columns was worse than G0 even when given oracle weather. Every weather value is shared by all 263 zones of an hour, so the trees could isolate and memorise individual training events. The naive variant is still trained and reported as a comparison (`pred_naive_*`).
+**Model: gated residual fusion.** A frozen LightGBM backbone (G0 features only) is shared by every experiment. Each experiment continues boosting from the backbone's raw scores using its own columns. All experiments use the same parameters, with early stopping on validation. A source without transferable signal stops after a few trees and leaves the forecast at the backbone. A naive single model over all columns is also trained and reported for comparison (`pred_naive_*`).
 
 `experiments.py` enforces three rules:
 - G0 is trip history only.
@@ -92,7 +105,14 @@ We use this design because, on validation, a naive single model over all columns
 
 ## Data, licenses and privacy
 
-- Sources, licenses and citations: `provenance/sources.yaml`. Per-file SHA-256: `provenance/files.yaml`.
-- The fused dataset is released under **ODbL 1.0**, because it contains OSM-derived columns. Attribution: © OpenStreetMap contributors; Weather data by Open-Meteo.com (CC BY 4.0); NYC TLC Trip Record Data; U.S. EPA AirNow; Iowa Environmental Mesonet.
-- Only zone × hour aggregates are published. `data/` (raw, interim, features, runs) is git-ignored.
-- Jinan portal files are never redistributed. The Jinan GPS extractor never reads the plate, driver or SIM columns, and it salts device IDs. 有条件开放 datasets were not downloaded.
+- Sources, licenses and citations are in `provenance/sources.yaml`. Per-file SHA-256 is in `provenance/files.yaml`.
+- **Fused dataset terms:** competition review and non-commercial research verification only, with no redistribution. The target derives from 有条件开放 data. OSM-derived columns follow ODbL 1.0.
+- **Required attribution:**
+  - 数据来源：济南市公共数据开放网（济南市交通运输局、济南市生态环境局）
+  - © OpenStreetMap contributors
+  - Weather data by Open-Meteo.com (CC BY 4.0)
+  - Meteostat (CC BY-NC 4.0)
+- Only cell × hour aggregates leave the pipeline. `data/` (raw, interim, features, runs) and `release/` are git-ignored.
+- The Jinan GPS extractor (data-source audit) never reads the plate, driver or SIM columns, and it salts device IDs.
+
+The earlier NYC prototype is kept only as `configs/nyc_legacy.yaml` and `clean/nyc.py`. It is not part of the deliverables.

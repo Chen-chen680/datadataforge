@@ -124,3 +124,13 @@ def clean_station_hours(raw: pd.DataFrame, level_map: dict[str, int]) -> pd.Data
     df["pm25_stuck"] = (run_len >= 6) & (df["pm25"] > 0)
     df.loc[df["pm25_stuck"], "pm25"] = np.nan
     return df.drop(columns=["ts"]).reset_index(drop=True)
+
+
+if __name__ == "__main__":
+    import sys
+
+    from jinanflow.config import DEFAULT_CONFIG, load_config
+
+    sys.stdout.reconfigure(encoding="utf-8")
+    for row in extract_all(load_config(sys.argv[1] if len(sys.argv) > 1 else DEFAULT_CONFIG)):
+        print(row)

@@ -345,6 +345,14 @@ def air_quality(cfg: Config, admin: gpd.GeoDataFrame) -> pd.DataFrame:
             from read_parquet('{src}/*.parquet', union_by_name=true)
             where ts >= '{lo}' and ts < '{hi}' group by sta_code, ts"""
     df = duckdb.sql(q).df()
+    from jinanflow.clean.aq import VALID_RANGE
+
+    out_of_range = {}
+    for c in pol:  # physically implausible values -> NaN (counted)
+        lo_, hi_ = VALID_RANGE[c]
+        bad = df[c].notna() & ~df[c].between(lo_, hi_)
+        out_of_range[c] = int(bad.sum())
+        df.loc[bad, c] = np.nan
     names = df.groupby("sta_code").sta_name.first()
     admin8 = admin[admin.admin_level == "8"]
     places = osm_places(cfg)
@@ -367,7 +375,7 @@ def air_quality(cfg: Config, admin: gpd.GeoDataFrame) -> pd.DataFrame:
         "stations_in_window": int(len(names)), "stations_geocoded": len(geo),
         "geocoded_by": pd.Series(how).value_counts().to_dict(),
         "unmatched_examples": [str(n) for c, n in names.items() if c not in geo][:20],
-        "rows": len(out), "null_share": out[pol].isna().mean().round(4).to_dict(),
+        "rows": len(out), "null_share": out[pol].isna().mean().round(4).to_dict(), "out_of_range": out_of_range,
         "publication_latency_h": {q_: round(float(lag_h.quantile(q_)), 1) for q_ in (0.1, 0.5, 0.9, 0.99)},
     })
     return out
