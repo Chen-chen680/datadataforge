@@ -1,4 +1,4 @@
-"""Assemble the fused panel from interim tables (NYC main study)."""
+"""Assemble the fused panel from interim tables (Jinan main study; NYC kept as a legacy branch)."""
 
 from __future__ import annotations
 
@@ -27,6 +27,16 @@ ORACLE_RENAME = {k.replace("fc_", "oracle_"): v.replace("fc_", "oracle_") for k,
 STATIC_PREFIXES = ("n_",)
 
 
+def mask_unpublished(aq: pd.DataFrame, variables: list[str], lag_h: int) -> tuple[pd.DataFrame, pd.Series]:
+    """A record enters only if it had been published by the time it is used: the feature for
+    target hour h reads observation hour h - lag, decided at the start of h, so the record needs
+    created_utc <= hour_utc + lag. Records without a created time are treated as unpublished."""
+    late = aq["created_utc"].isna() | (aq["created_utc"] > aq["hour_utc"] + pd.Timedelta(hours=lag_h))
+    aq = aq.copy()
+    aq.loc[late, variables] = float("nan")
+    return aq, late
+
+
 def _utc_ns(df: pd.DataFrame) -> pd.DataFrame:
     """One timestamp resolution for every join key (sources arrive in ns or us)."""
     df = df.copy()
@@ -45,20 +55,28 @@ def build_panel(cfg: Config) -> tuple[pd.DataFrame, dict]:
     hours = hours.astype("datetime64[ns, UTC]")
 
     panel = _utc_ns(complete_grid(cells.cell_id, hours_all))
-    counts = _utc_ns(pd.read_parquet(interim / "tlc_zone_hour.parquet"))
-    panel = panel.merge(counts[["cell_id", "hour_utc", "pickups", "yellow", "green"]], on=["cell_id", "hour_utc"], how="left")
-    for col in ("pickups", "yellow", "green"):
+    city_name = cfg["study"]["city"]
+    if city_name == "jinan":
+        counts = _utc_ns(pd.read_parquet(interim / "orders_cell_hour.parquet"))
+        target_cols = ["pickups"]
+        first_month = cfg["orders"]["months"][0]
+    else:
+        counts = _utc_ns(pd.read_parquet(interim / "tlc_zone_hour.parquet"))
+        target_cols = ["pickups", "yellow", "green"]
+        first_month = cfg["tlc"]["months"][0]
+    panel = panel.merge(counts[["cell_id", "hour_utc", *target_cols]], on=["cell_id", "hour_utc"], how="left")
+    for col in target_cols:
         panel[col] = panel[col].fillna(0.0)
 
     city = panel.groupby("hour_utc")["pickups"].sum()
-    # medians over the study period; warm-up hours keep real counts where a TLC file covers them
+    # medians over the study period; warm-up hours keep real counts where the source covers them
     in_study = pd.Series(hours_all.isin(hours), index=hours_all)
     status = source_status(city, tz, cfg["missing"]["source_missing_ratio"], reference=in_study)
-    tlc_start = pd.Timestamp(f"{cfg['tlc']['months'][0]}-01").tz_localize(tz).tz_convert("UTC")
-    status[status.index < tlc_start] = "source_missing"  # before the first TLC file
+    src_start = pd.Timestamp(f"{first_month}-01").tz_localize(tz).tz_convert("UTC")
+    status[status.index < src_start] = "source_missing"  # before the first month requested from the source
     panel["pickups_status"] = panel["hour_utc"].map(status)
     missing = panel["pickups_status"] == "source_missing"
-    panel.loc[missing, ["pickups", "yellow", "green"]] = float("nan")
+    panel.loc[missing, target_cols] = float("nan")
 
     # weather forecasts (nearest grid point) and oracle (reference only)
     for variant, prefix, rename in (("fc_d1", "fc_", WFC_RENAME), ("oracle", "oracle_", ORACLE_RENAME)):
@@ -68,28 +86,37 @@ def build_panel(cfg: Config) -> tuple[pd.DataFrame, dict]:
         wx = _utc_ns(nearest_point_to_cells(grid, cells, cfg["weather"]["variables"], prefix))
         panel = panel.merge(wx.rename(columns=rename), on=["cell_id", "hour_utc"], how="left")
 
-    # station meteorology (ASOS) and air quality (AirNow), IDW to centroids
-    asos = _utc_ns(pd.read_parquet(interim / "asos_station_hour.parquet"))
+    # station meteorology and air quality, IDW to cell centroids
     obs_vars = ["obs_temp_c", "obs_rh", "obs_wind_ms", "obs_pressure_hpa", "obs_precip_mm"]
-    wobs = station_to_cells(
-        asos, cells, hours_all, obs_vars, id_col="station", k=3, power=2.0, max_km=60.0, prefix=""
-    ).rename(columns={"n_stations": "obs_n_stations", "missing": "obs_missing"})
-    wobs = _utc_ns(wobs)
+    if city_name == "jinan":
+        wobs_src = _utc_ns(pd.read_parquet(interim / "wobs_station_hour.parquet"))
+        wobs = station_to_cells(wobs_src, cells, hours_all, obs_vars, id_col="station", k=1, power=2.0,
+                                max_km=80.0, prefix="")
+        aq = _utc_ns(pd.read_parquet(interim / "aq_site_hour.parquet"))
+        a = cfg["aq"]
+        aq_vars = list(a["pollutants"])
+        aq, late = mask_unpublished(aq, aq_vars, cfg["availability_lag_h"]["aq"])
+        aq_meta = {"aq_records": int(len(aq)), "aq_records_masked_late": int(late.sum())}
+        aq_cells = station_to_cells(aq, cells, hours_all, aq_vars, id_col="site", k=a["idw_k"], power=a["idw_power"],
+                                    max_km=a["idw_max_km"], prefix="aq_")
+    else:
+        asos = _utc_ns(pd.read_parquet(interim / "asos_station_hour.parquet"))
+        wobs = station_to_cells(asos, cells, hours_all, obs_vars, id_col="station", k=3, power=2.0, max_km=60.0,
+                                prefix="")
+        aq = _utc_ns(pd.read_parquet(interim / "airnow_site_hour.parquet"))
+        a = cfg["airnow"]
+        aq_vars = [v for v in ("pm25", "o3", "no2") if v in aq.columns]
+        aq_meta = {}
+        aq_cells = station_to_cells(aq, cells, hours_all, aq_vars, id_col="aqsid", k=a["idw_k"], power=a["idw_power"],
+                                    max_km=a["idw_max_km"], prefix="aq_")
+    wobs = _utc_ns(wobs.rename(columns={"n_stations": "obs_n_stations", "missing": "obs_missing"}))
     panel = panel.merge(wobs, on=["cell_id", "hour_utc"], how="left")
-
-    aq = _utc_ns(pd.read_parquet(interim / "airnow_site_hour.parquet"))
-    a = cfg["airnow"]
-    aq_vars = [v for v in ("pm25", "o3", "no2") if v in aq.columns]
-    aq_cells = station_to_cells(
-        aq, cells, hours_all, aq_vars, id_col="aqsid", k=a["idw_k"], power=a["idw_power"], max_km=a["idw_max_km"],
-        prefix="aq_",
-    )
-    aq_cells = _utc_ns(aq_cells)
-    panel = panel.merge(aq_cells, on=["cell_id", "hour_utc"], how="left")
+    panel = panel.merge(_utc_ns(aq_cells), on=["cell_id", "hour_utc"], how="left")
 
     # static cell attributes
     static_cols = [c for c in cells.columns if c.startswith(STATIC_PREFIXES)] + ["area_km2", "dist_center_km"]
-    panel = panel.merge(cells[["cell_id", "cell_name", "group", *static_cols]], on="cell_id", how="left")
+    extra = ["h3"] if "h3" in cells.columns else []
+    panel = panel.merge(cells[["cell_id", *extra, "cell_name", "group", *static_cols]], on="cell_id", how="left")
 
     holidays = pd.read_csv(cfg.root / cfg["holidays_file"])
     panel = add_calendar(panel, tz, holidays)
@@ -110,5 +137,6 @@ def build_panel(cfg: Config) -> tuple[pd.DataFrame, dict]:
         "hour_utc_range": [str(hours[0]), str(hours[-1])],
         "source_missing_hours": int((status[hours] == "source_missing").sum()),
         "pickups_total": float(in_period["pickups"].sum()),
+        **aq_meta,
     }
     return panel, meta

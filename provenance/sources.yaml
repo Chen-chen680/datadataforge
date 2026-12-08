@@ -27,7 +27,7 @@ sources:
     name: 网约车交易订单信息
     publisher: 济南市交通运输局
     role: target
-    use: fallback                  # Tier B; needs approval
+    use: main                      # main study target (decision 2026-12-08: Chinese city only); approved access required
     url: http://data.jinan.gov.cn/jinan/catalog/eb6022516f5f4fca8b4f9846cf543bd6
     api: http://data.jinan.gov.cn/gateway/api/1/wycfycx
     open_attribute: 有条件开放
@@ -56,8 +56,8 @@ sources:
   jinan_air_quality_online:
     name: 济南市空气质量在线监测数据
     publisher: 济南市生态环境局
-    role: air_quality+station_meteorology
-    use: optional                  # Jinan pilot chapter (PLAN.md §0)
+    role: air_quality
+    use: main                      # pollutants only; joined with a lag set from measured publication latency (created - ts)
     url: http://data.jinan.gov.cn/jinan/catalog/c98ead618cf846a7aff667311e834228
     open_attribute: 无条件开放
     license: 济南市公共数据开放网 公共数据开放平台数据使用许可
@@ -71,7 +71,7 @@ sources:
     name: 济南市公交站点
     publisher: 济南市交通运输局
     role: geo
-    use: optional                  # Jinan pilot chapter (PLAN.md §0)
+    use: main                      # snapshot published 2025-04-23, before validation (05-12) and test (05-26)
     url: http://data.jinan.gov.cn/jinan/catalog/db88feae403a481cb12e73e73517d59c
     open_attribute: 无条件开放
     license: 济南市公共数据开放网 公共数据开放平台数据使用许可
@@ -84,7 +84,7 @@ sources:
     name: 济南市全市停车场信息
     publisher: 济南市城管局
     role: geo
-    use: reference                 # snapshot 2025-06 to 2026-05 postdates forecast time (R2)
+    use: optional                  # snapshot 2025-06 to 2026-05 postdates forecast time (R2)
     url: http://data.jinan.gov.cn/jinan/catalog/46ff00884617482f8335403e892d7eef
     open_attribute: 无条件开放
     license: 济南市公共数据开放网 公共数据开放平台数据使用许可
@@ -97,7 +97,7 @@ sources:
     name: 地铁站点出入口信息
     publisher: 济南市交通运输局
     role: geo
-    use: reference                 # snapshot postdates forecast time (R2); no coordinates
+    use: optional                  # snapshot postdates forecast time (R2); no coordinates
     url: http://data.jinan.gov.cn/jinan/catalog/5e95c7ebf68d48439e00cfd4a9ac1069
     open_attribute: 无条件开放
     license: 济南市公共数据开放网 公共数据开放平台数据使用许可
@@ -151,32 +151,44 @@ sources:
     citation: Weather data by Open-Meteo.com (CC BY 4.0)
     crs: wgs84
 
-  osm_china_20250101:
-    name: OpenStreetMap China extract, 2025-01-01 snapshot
+  osm_shandong_20250101:
+    name: OpenStreetMap Shandong (China) extract, 2025-01-01 snapshot
     publisher: OpenStreetMap contributors (via Geofabrik)
     role: geo
-    use: optional                  # Jinan pilot chapter (PLAN.md §0)
-    url: https://download.geofabrik.de/asia/china/china-250101.osm.pbf
+    use: main
+    url: https://download.geofabrik.de/asia/china/shandong/shandong-250101.osm.pbf
     license: ODbL 1.0
     license_url: https://www.openstreetmap.org/copyright
     citation: © OpenStreetMap contributors
     crs: wgs84
-    notes: Derived database must be shared alike (ODbL); state this in the dataset's terms of use.
+    notes: Dated snapshot before the study period (2025-01-03). Derived database must be shared alike (ODbL).
 
   cn_holidays_2025:
     name: 国务院办公厅关于2025年部分节假日安排的通知
     publisher: 国务院办公厅
     role: holiday
-    use: optional                  # out of the main ablation unless the test range contains a holiday
-    url: null                      # T09: add the gov.cn URL
-    license: public government notice
-    citation: 国务院办公厅关于2025年部分节假日安排的通知
+    use: main                      # 端午节 (05-31..06-02) falls in the test range; 调休 make-up workdays included
+    url: https://www.news.cn/politics/20241112/46dcf0de740844dd824ff54b5be5af2e/c.html
+    license: public government notice (国办发明电〔2024〕12号, published by Xinhua 2024-11-12)
+    citation: 国务院办公厅关于2025年部分节假日安排的通知（国办发明电〔2024〕12号）
+
+  meteostat_54823:
+    name: Meteostat hourly observations, station 54823 (Jinan national basic weather station)
+    publisher: Meteostat (from NOAA ISD / national SYNOP reports)
+    role: weather
+    use: main                      # station observations, used at t-1 (SYNOP/METAR disseminated in near real time)
+    url: https://bulk.meteostat.net/v2/hourly/54823.csv.gz
+    license: CC BY-NC 4.0
+    license_url: https://dev.meteostat.net/terms.html
+    citation: Meteostat (https://meteostat.net), station 54823, CC BY-NC 4.0
+    crs: wgs84
+    timezone: UTC
 
   nyc_tlc_trips:
     name: NYC TLC Trip Record Data (yellow + green taxi)
     publisher: NYC Taxi & Limousine Commission
     role: target
-    use: main                      # Tier C, main study since Gate 1 (PLAN.md §0)
+    use: optional                      # Tier C, main study since Gate 1 (PLAN.md §0)
     url: https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
     license: NYC Open Data Terms of Use (public data, attribution requested)
     license_url: https://opendata.cityofnewyork.us/overview/#termsofuse
@@ -188,7 +200,7 @@ sources:
     name: NYC TLC Taxi Zones (shapefile + lookup)
     publisher: NYC Taxi & Limousine Commission
     role: spatial_unit
-    use: main
+    use: optional
     url: https://d37ci6vzurychx.cloudfront.net/misc/taxi_zones.zip
     license: NYC Open Data Terms of Use
     license_url: https://opendata.cityofnewyork.us/overview/#termsofuse
@@ -199,7 +211,7 @@ sources:
     name: ASOS hourly METAR observations (KNYC Central Park, KLGA, KJFK) via IEM
     publisher: Iowa Environmental Mesonet (Iowa State University); observations by NWS/FAA
     role: station_meteorology+rain_labels
-    use: main                      # wobs group at t-1; observed precipitation for rain slices
+    use: optional                      # wobs group at t-1; observed precipitation for rain slices
     url: https://mesonet.agron.iastate.edu/request/download.phtml
     license: public domain observations; IEM requests acknowledgement
     citation: Iowa Environmental Mesonet ASOS archive (mesonet.agron.iastate.edu)
@@ -210,7 +222,7 @@ sources:
     name: EPA AirNow hourly observation files (HourlyData) and monitoring site locations
     publisher: U.S. EPA AirNow
     role: air_quality
-    use: main                      # aq group at t-1; preliminary near-real-time data
+    use: optional                      # aq group at t-1; preliminary near-real-time data
     url: https://files.airnowtech.org/airnow/
     license: U.S. government work, public domain; data are preliminary and unvalidated
     citation: U.S. EPA AirNow (www.airnow.gov)
@@ -221,7 +233,7 @@ sources:
     name: OpenStreetMap New York State extract, 2025-01-01 snapshot
     publisher: OpenStreetMap contributors (via Geofabrik)
     role: geo
-    use: main                      # dated before the study period
+    use: optional                      # dated before the study period
     url: https://download.geofabrik.de/north-america/us/new-york-250101.osm.pbf
     license: ODbL 1.0
     license_url: https://www.openstreetmap.org/copyright
@@ -232,7 +244,7 @@ sources:
     name: U.S. federal holidays 2025 (OPM)
     publisher: U.S. Office of Personnel Management
     role: holiday
-    use: main                      # Memorial Day (validation) and Juneteenth (test) fall in the period
+    use: optional                      # Memorial Day (validation) and Juneteenth (test) fall in the period
     url: https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/
     license: U.S. government work, public domain
     citation: U.S. Office of Personnel Management, Federal Holidays 2025

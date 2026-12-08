@@ -399,6 +399,22 @@ files:
   url: http://data.jinan.gov.cn/rcservice/docouter?docid=001e7bb4-0feb-4988-bdac-da69e1b37768&siteCode=370100000000
   version: 出租车定位巡航历史数据GPS_8-9.rar (published 2026-10-22T17:20:25+08:00)
   note: null
+- path: data/raw/meteostat_54823/54823.csv.gz
+  source: meteostat_54823
+  sha256: 8eb96b355a064632b05ebb0854a057595ca76e2c039db5dd8e578cde4d4f1d06
+  bytes: 2408336
+  retrieved_at: '2026-12-08T22:16:15+08:00'
+  url: https://bulk.meteostat.net/v2/hourly/54823.csv.gz
+  version: bulk hourly v2
+  note: null
+- path: data/raw/meteostat_54823/station.json
+  source: meteostat_54823
+  sha256: 82f77ee0142d1ceee92d429c7a59a597257ac8363e96d1e5871387cbebfac51a
+  bytes: 189
+  retrieved_at: '2026-12-08T22:16:18+08:00'
+  url: https://bulk.meteostat.net/v2/stations/lite.json.gz
+  version: stations lite v2
+  note: null
 - path: data/raw/nyc_taxi_zones/taxi_zone_lookup.csv
   source: nyc_taxi_zones
   sha256: 1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed
@@ -511,6 +527,14 @@ files:
   url: https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-06.parquet
   version: yellow 2025-06
   note: null
+- path: data/raw/openmeteo_historical_weather/jinan_2024-12-25_2025-06-22.json
+  source: openmeteo_historical_weather
+  sha256: 6ef5e7a98b70efeb1ba4e9a365ba1f944390a28eab77599ad07ce07bbf1863e0
+  bytes: 8099948
+  retrieved_at: '2026-12-08T22:16:26+08:00'
+  url: https://archive-api.open-meteo.com/v1/archive
+  version: oracle; 45 points; 2024-12-25..2025-06-22
+  note: null
 - path: data/raw/openmeteo_historical_weather/nyc_2024-12-24_2025-07-01.json
   source: openmeteo_historical_weather
   sha256: 386fa9c7013f47905f20a45599a47780da871ad3d9c62bf38d74f9ed1206bea4
@@ -518,6 +542,14 @@ files:
   retrieved_at: '2026-12-08T11:55:37+08:00'
   url: https://archive-api.open-meteo.com/v1/archive
   version: oracle; 35 points; 2024-12-24..2025-07-01
+  note: null
+- path: data/raw/openmeteo_previous_runs/jinan_2024-12-25_2025-06-22.json
+  source: openmeteo_previous_runs
+  sha256: ee5a1cfee3458036136e18e6c2390056423e27b3cdce35ae5a5ec81d11afbe3c
+  bytes: 8109566
+  retrieved_at: '2026-12-08T22:16:21+08:00'
+  url: https://previous-runs-api.open-meteo.com/v1/forecast
+  version: fc_d1; 45 points; 2024-12-25..2025-06-22
   note: null
 - path: data/raw/openmeteo_previous_runs/nyc_2024-12-24_2025-07-01.json
   source: openmeteo_previous_runs
@@ -534,4 +566,12 @@ files:
   retrieved_at: '2026-12-08T10:29:35+08:00'
   url: https://download.geofabrik.de/north-america/us/new-york-250101.osm.pbf
   version: Geofabrik dated extract 2025-01-01
+  note: null
+- path: data/raw/osm_shandong_20250101/shandong-250101.osm.pbf
+  source: osm_shandong_20250101
+  sha256: fa701c69c857b5839e9bb3692d717ff59cbbef21157edd7ecbd7e56da9bb3b6d
+  bytes: 61493643
+  retrieved_at: '2026-12-08T22:13:35+08:00'
+  url: https://download.geofabrik.de/asia/china/shandong/shandong-250101.osm.pbf
+  version: null
   note: null

@@ -3,6 +3,10 @@
 data/*
 !data/README.md
 
+# ---- Released fused dataset: derived from 有条件开放 order data (redistribution forbidden).
+# It goes into the competition submission package only, never into this public repo.
+release/
+
 # ---- Secrets (Jinan portal API token)
 .env
 

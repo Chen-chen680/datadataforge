@@ -13,7 +13,7 @@ STAGE = StageInfo(
     summary="Join every source onto the complete cell x UTC-hour grid",
     tasks=("T13",),
     inputs=("data/processed/cells.parquet", "data/interim/*.parquet", "data/raw/openmeteo_*"),
-    outputs=("data/processed/panel.parquet", "data/processed/nyc_taxi_fused_panel_v<version>.parquet",
+    outputs=("data/processed/panel.parquet", "release/v<version>/<city>_fused_panel_v<version>.parquet",
              "data/processed/panel_meta.json"),
 )
 
@@ -22,8 +22,6 @@ PANEL_VERSION = "1.0"
 
 def run(ctx: RunContext) -> None:
     cfg = ctx.cfg
-    if cfg["study"]["city"] != "nyc":
-        raise NotImplementedError(f"align stage for city {cfg['study']['city']!r}")
     from jinanflow.fuse.build import build_panel
 
     panel, meta = build_panel(cfg)

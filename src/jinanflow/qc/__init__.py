@@ -48,7 +48,7 @@ def run(ctx: RunContext) -> None:
         "max": float(p["pickups"].max()),
     }
     interim = cfg.path_for("interim")
-    for name in ("tlc_cleaning",):
+    for name in ("tlc_cleaning", "orders_cleaning", "bus_stops", "aq_cleaning", "wobs_cleaning", "spatial_matching"):
         f = interim / "qc" / f"{name}.json"
         if f.exists():
             metrics[name] = json.loads(f.read_text(encoding="utf-8"))

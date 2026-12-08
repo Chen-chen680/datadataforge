@@ -10,11 +10,14 @@ def slice_masks(df: pd.DataFrame, cfg) -> dict[str, pd.Series]:
     ev = cfg["evaluation"]
     local = df["hour_start"]
     hour, dow = local.dt.hour, local.dt.day_of_week
-    weekend = dow >= 5
-    holidays = set(pd.to_datetime(pd.read_csv(cfg.root / cfg["holidays_file"])["date"]).dt.date)
-    holiday = local.dt.date.isin(holidays)
+    cal = pd.read_csv(cfg.root / cfg["holidays_file"])
+    kind = cal["type"].astype(str)
+    holiday = local.dt.date.isin(set(pd.to_datetime(cal.loc[kind != "workday", "date"]).dt.date))
+    shift = local.dt.date.isin(set(pd.to_datetime(cal.loc[kind == "workday", "date"]).dt.date))  # 调休
+    weekend = (dow >= 5) & ~shift & ~holiday
     rain = df["slice_obs_precip_mm"] >= ev["rain_mm"]
-    pollution = (df["slice_pm25"] >= ev["pollution_aqi_pm25"]) | (df["slice_o3"] >= ev["pollution_o3_ppb"])
+    o3_limit = ev.get("pollution_o3_ugm3", ev.get("pollution_o3_ppb"))
+    pollution = (df["slice_pm25"] >= ev["pollution_aqi_pm25"]) | (df["slice_o3"] >= o3_limit)
     act = df.drop_duplicates("cell_id").set_index("cell_id")["cell_train_mean"]
     act = act[act.index.isin(df.loc[df["eval_cell"], "cell_id"])]
     hi = df["cell_id"].isin(act[act >= act.quantile(ev["high_activity_quantile"])].index)

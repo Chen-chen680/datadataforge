@@ -28,8 +28,7 @@ def field_dictionary(cfg: Config, panel: pd.DataFrame) -> pd.DataFrame:
 def source_table(cfg: Config) -> tuple[pd.DataFrame, pd.DataFrame]:
     sources = load_sources(cfg)
     files = load_files(cfg)
-    used = {k: v for k, v in sources.items() if v.get("use") in ("main", "reference")
-            and (k.startswith(("nyc", "iem", "airnow", "osm_newyork", "us_federal")) or k.startswith("openmeteo"))}
+    used = {k: v for k, v in sources.items() if v.get("use") in ("main", "reference")}
     src = pd.DataFrame([
         {"source_id": k, "名称": v["name"], "发布方": v["publisher"], "用途": v.get("use"), "角色": v.get("role"),
          "许可": v.get("license"), "引用格式": v.get("citation"), "获取地址": v.get("url")}
@@ -43,8 +42,15 @@ def source_table(cfg: Config) -> tuple[pd.DataFrame, pd.DataFrame]:
     return src, fl
 
 
+RELEASE_STEM = {"jinan": "jinan_ridehailing", "nyc": "nyc_taxi"}
+LICENSE = {
+    "jinan": "仅限本赛事评审与非商业研究复核，不得再分发（目标派生自有条件开放数据）；OSM 派生字段遵守 ODbL 1.0。见 docs/数据说明.md §3",
+    "nyc": "ODbL 1.0 (see docs/数据说明.md §3)",
+}
+
+
 def release_dir(cfg: Config, version: str):
-    return cfg.root / "release" / f"v{version}"
+    return cfg.path_for("release") / f"v{version}"
 
 
 def release_dataset(cfg: Config, panel: pd.DataFrame, version: str) -> dict:
@@ -55,14 +61,15 @@ def release_dataset(cfg: Config, panel: pd.DataFrame, version: str) -> dict:
 
     out_dir = release_dir(cfg, version)
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"nyc_taxi_fused_panel_v{version}.parquet"
+    stem = RELEASE_STEM.get(cfg["study"]["city"], cfg["study"]["city"])
+    out = out_dir / f"{stem}_fused_panel_v{version}.parquet"
     panel.reset_index(drop=True).to_parquet(out, index=False, compression="zstd", compression_level=19)
     cells = gpd.read_file(cfg.path_for("processed") / "cells.geojson")
-    cells_out = out_dir / f"nyc_taxi_zones_cells_v{version}.geojson"
+    cells_out = out_dir / f"{stem}_cells_v{version}.geojson"
     cells.to_file(cells_out, driver="GeoJSON")
     study = panel[panel["in_period"]]
     manifest = {
-        "file": out.name, "version": version, "license": "ODbL 1.0 (see docs/数据说明.md §3)",
+        "file": out.name, "version": version, "license": LICENSE.get(cfg["study"]["city"], "see docs/数据说明.md §3"),
         "rows_study_period": len(study), "rows_total_including_warmup": len(panel), "columns": panel.shape[1],
         "cells": int(study["cell_id"].nunique()), "hours_study_period": int(study["hour_utc"].nunique()),
         "time_range_local": [str(study["hour_start"].min()), str(study["hour_start"].max())],

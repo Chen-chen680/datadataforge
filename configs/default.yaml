@@ -1,57 +1,59 @@
-# Main study configuration: NYC (Tier C, chosen at Gate 1; see PLAN.md §0).
-# Every tunable lives here; nothing is hard-coded in src/.
+# Main study configuration: Jinan (济南), ride-hailing pickups per H3 cell x hour.
+# Every tunable lives here; nothing is hard-coded in src/. The NYC study is archived in nyc_legacy.yaml.
 
 study:
-  city: nyc
-  bbox: [-74.26, 40.49, -73.70, 40.92]   # lon_min, lat_min, lon_max, lat_max (WGS-84), NYC five boroughs
-  period: [2025-01-02, 2025-06-30]       # inclusive local days; starts after the OSM snapshot (2025-01-01T21:21Z);
-                                         # Jan-Feb give the training set 2 federal holidays (MLK Day, Presidents' Day)
-  tz: America/New_York                   # DST starts 2025-03-09 02:00 (handled on a UTC hourly index)
+  city: jinan
+  bbox: [116.75, 36.45, 117.60, 36.90]   # lon_min, lat_min, lon_max, lat_max (WGS-84): central Jinan incl. 长清 and 章丘 urban areas
+  period: [2025-01-03, 2025-06-21]       # inclusive local days. Starts after the OSM snapshot (china-250101, 2025-01-02 local);
+                                         # ends 06-21 because the air-quality archive ends 2025-06-22 00:00
+  tz: Asia/Shanghai                      # no DST
 
 grid:
-  unit: taxi_zone                        # TLC taxi zones; pickups are only published at zone level
+  unit: h3
+  h3_resolution: 7                       # mean cell area ~5.2 km2, edge ~1.2 km
+  active_min_train_pickups: 1.0          # a cell enters the panel if its training-period mean is >= this many pickups per day
   eval_min_mean_pickups: 1.0             # evaluation cells: train-period mean >= 1 pickup/h
-  excluded_zones: [264, 265]             # TLC "Unknown" / "Outside of NYC"
 
 split:                                   # chronological; inclusive local days; test strictly after train
-  train: [2025-01-02, 2025-05-18]
-  val:   [2025-05-19, 2025-06-01]
-  test:  [2025-06-02, 2025-06-30]
+  train: [2025-01-03, 2025-05-11]        # 春节, 清明, 劳动节 and three 调休 workdays
+  val:   [2025-05-12, 2025-05-25]
+  test:  [2025-05-26, 2025-06-21]        # 端午节 05-31..06-02; June rain
   rolling_origin:                        # supplementary backtest folds (train starts at period start)
-    - {val: [2025-03-31, 2025-04-13], test: [2025-04-14, 2025-04-27]}
-    - {val: [2025-04-28, 2025-05-11], test: [2025-05-12, 2025-05-25]}
-    - {val: [2025-05-26, 2025-06-08], test: [2025-06-09, 2025-06-22]}
+    - {val: [2025-03-17, 2025-03-30], test: [2025-03-31, 2025-04-13]}
+    - {val: [2025-04-14, 2025-04-27], test: [2025-04-28, 2025-05-11]}
+    - {val: [2025-05-26, 2025-06-08], test: [2025-06-09, 2025-06-21]}
 
 missing:
   source_missing_ratio: 0.10             # hour is source-missing if city-wide pickups < 10 % of its hour-of-week median
-                                         # (0.30 misflagged New Year's Day 07-09h, real demand at 0.16-0.23 of the median)
 
-tlc:
-  months: [2025-01, 2025-02, 2025-03, 2025-04, 2025-05, 2025-06]
-  services: [yellow, green]
+orders:
+  months: [2024-12, 2025-01, 2025-02, 2025-03, 2025-04, 2025-05, 2025-06]
   max_trip_hours: 6
+  page_size: 1000                        # gateway API PAGENUM
 
 weather:
   point_spacing_deg: 0.1
   variables: [precipitation, temperature_2m, apparent_temperature, relative_humidity_2m, wind_speed_10m]
   forecast_variant: previous_day1        # Previous Runs API; issued >= 24 h before the target hour
 
-asos:
-  stations: [NYC, LGA, JFK]              # Central Park, LaGuardia, JFK (FAA ids)
+wobs:
+  station: "54823"                       # Jinan national basic weather station (Meteostat id = WMO id)
 
-airnow:
-  parameters: [PM2.5, OZONE, NO2]
-  idw_max_km: 25
+aq:
+  pollutants: [pm25, pm10, o3, no2, so2, co]
+  idw_max_km: 15
   idw_power: 2
   idw_k: 4
+  latency_quantile: 0.99                 # the lag below must cover this share of records (measured on the training period)
 
 availability_lag_h:                      # hours between the observation's hour label and the target hour (rule 一.3)
-  aq: 2      # AirNow value for hour HH averages HH:00-HH+1:00 and is posted after HH+1:00 -> usable from HH+2
-  wobs: 1    # routine METAR at HH:51 (labelled HH) is disseminated within minutes -> usable at HH+1:00
+  aq: 49     # portal publication latency (created - observed) since 2024-10: p50 36 h, p99 48.1 h -> 49 h;
+             # values whose created time is after the forecast time are masked as well
+  wobs: 1    # SYNOP/METAR for hour HH is disseminated within minutes -> usable at HH+1:00
 
-holidays_file: configs/holidays_us_2025.csv
+holidays_file: configs/holidays_cn_2025.csv
 
-model:                                   # tuned once on G0 validation (T16), then frozen for every experiment
+model:                                   # tuned once on G0 validation, then frozen for every experiment
   objective: tweedie
   tweedie_variance_power: 1.3
   learning_rate: 0.05
@@ -61,7 +63,7 @@ model:                                   # tuned once on G0 validation (T16), th
   bagging_fraction: 0.8
   bagging_freq: 1
   lambda_l2: 1.0
-  num_boost_round: 6000                 # lr 0.05 still improving at 3000 on G0 validation (T16 tuning log)
+  num_boost_round: 6000
   early_stopping_rounds: 100
   residual_max_rounds: 3000             # stage-2 (residual) boosting cap; early stopping decides
   seeds: [1, 2, 3]
@@ -70,10 +72,10 @@ evaluation:
   bootstrap_resamples: 1000
   peak_hours: [7, 8, 9, 17, 18, 19]      # weekday peak slice (local time)
   night_hours: [0, 1, 2, 3, 4, 5]
-  rain_mm: 0.1                           # observed hourly precipitation thresholds (ASOS)
+  rain_mm: 0.1                           # observed hourly precipitation thresholds (station 54823)
   heavy_rain_mm: 2.5
-  pollution_aqi_pm25: 35.5               # PM2.5 >= 35.5 ug/m3 (US AQI "unhealthy for sensitive groups")
-  pollution_o3_ppb: 70
+  pollution_aqi_pm25: 75                 # PM2.5 >= 75 ug/m3 (GB 3095-2012 grade II 24-h limit; AQI "light pollution")
+  pollution_o3_ugm3: 200                 # O3 1-h grade II limit (GB 3095-2012)
   high_activity_quantile: 0.9
 
 paths:                                   # relative to the repo root
@@ -83,6 +85,8 @@ paths:                                   # relative to the repo root
   features: data/features
   runs: data/runs
   reports: reports
+  release: release                    # fused dataset deliverable (git-ignored for Jinan)
+  generated_docs: docs/generated
   sources: provenance/sources.yaml
   files: provenance/files.yaml
   experiments: configs/experiments.yaml

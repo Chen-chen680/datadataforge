@@ -156,7 +156,7 @@ Test period {cfg['split']['test'][0]} .. {cfg['split']['test'][1]} (local), {sum
     meta = {"release": json.loads((rel / "MANIFEST.json").read_text(encoding="utf-8"))}
     fd = field_dictionary(cfg, panel)
     src, files = source_table(cfg)
-    gen = cfg.root / "docs" / "generated"
+    gen = cfg.path_for("generated_docs")
     gen.mkdir(parents=True, exist_ok=True)
     fd.to_csv(gen / "field_dictionary.csv", index=False, encoding="utf-8-sig")
     release = json.dumps(meta["release"], indent=1, ensure_ascii=False)

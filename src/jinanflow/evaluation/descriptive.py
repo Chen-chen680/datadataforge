@@ -11,9 +11,10 @@ def city_hourly(panel: pd.DataFrame) -> pd.DataFrame:
     city = p.groupby("hour_utc").agg(
         y=("pickups", "sum"), rain=("obs_precip_mm", "mean"), temp=("obs_temp_c", "mean"),
         pm25=("aq_pm25", "mean"), o3=("aq_o3", "mean"), hs=("hour_start", "first"), hol=("is_holiday", "first"),
+        shift=("is_shift_workday", "first") if "is_shift_workday" in p else ("is_holiday", lambda x: False),
     )
     city["hour"], city["dow"] = city["hs"].dt.hour, city["hs"].dt.day_of_week
-    city["weekend"] = city["dow"] >= 5
+    city["weekend"] = (city["dow"] >= 5) & ~city["shift"].astype(bool) & ~city["hol"].astype(bool)
     city["how"] = city["dow"] * 24 + city["hour"]
     return city
 
@@ -25,6 +26,7 @@ def demand_response(panel: pd.DataFrame, cfg) -> pd.DataFrame:
     city["ratio"] = city["y"] / city["how"].map(ref)
     peak = city["hour"].isin(ev["peak_hours"])
     workday = ~city["weekend"] & ~city["hol"]
+    o3_limit = ev.get("pollution_o3_ugm3", ev.get("pollution_o3_ppb"))
     rain = (city["rain"] >= ev["rain_mm"]) & ~city["hol"]
     dry = (city["rain"] < ev["rain_mm"]) & ~city["hol"]
     conds = {
@@ -43,8 +45,10 @@ def demand_response(panel: pd.DataFrame, cfg) -> pd.DataFrame:
         "dry, temp 10-20 C": dry & (city["temp"] > 10) & (city["temp"] <= 20),
         "dry, temp 20-27 C": dry & (city["temp"] > 20) & (city["temp"] <= 27),
         "dry, temp > 27 C": dry & (city["temp"] > 27),
-        "O3 >= 70 ppb (city mean)": city["o3"] >= ev["pollution_o3_ppb"],
-        "holiday": city["hol"],
+        f"PM2.5 >= {ev['pollution_aqi_pm25']} (city mean)": city["pm25"] >= ev["pollution_aqi_pm25"],
+        f"O3 >= {o3_limit} (city mean)": city["o3"] >= o3_limit,
+        "holiday (all)": city["hol"],
+        "make-up workday (调休)": city["shift"].astype(bool),
     }
     rows = [{"condition": k, "hours": int(m.sum()), "mean_city_pickups_per_h": float(city.loc[m, "y"].mean()),
              "median_ratio_vs_dry_same_hour_of_week": float(city.loc[m, "ratio"].median())} for k, m in conds.items()]

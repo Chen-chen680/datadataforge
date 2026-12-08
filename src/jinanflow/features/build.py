@@ -26,7 +26,7 @@ G0_LAGS = (1, 2, 3, 24, 48, 168)
 # group -> (source columns in the panel, minimum lag in hours; None = static/calendar)
 WFC_COLS = ["fc_precip_mm", "fc_temp_c", "fc_apparent_temp_c", "fc_rh", "fc_wind_ms"]
 WOBS_COLS = ["obs_temp_c", "obs_rh", "obs_wind_ms", "obs_pressure_hpa", "obs_precip_mm"]
-AQ_COLS = ["aq_pm25", "aq_o3", "aq_no2"]
+AQ_COLS = ["aq_pm25", "aq_pm10", "aq_o3", "aq_no2", "aq_so2", "aq_co"]
 ORACLE_COLS = [c.replace("fc_", "oracle_") for c in WFC_COLS]
 
 
@@ -149,6 +149,13 @@ def external_features(panel: pd.DataFrame, cfg: Config) -> pd.DataFrame:
         f["hol__is_holiday"] = panel["is_holiday"].astype("int8")
         f["hol__day_before"] = (local_date + pd.Timedelta(days=1)).isin(hol_dates).astype("int8")
         f["hol__day_after"] = (local_date - pd.Timedelta(days=1)).isin(hol_dates).astype("int8")
+        # position inside a multi-day holiday block (春节 runs 8 days): 1, 2, ... ; 0 outside
+        days = pd.Series(sorted(pd.DatetimeIndex(hol_dates)))
+        block = (days.diff() != pd.Timedelta(days=1)).cumsum()
+        pos = days.groupby(block).cumcount() + 1
+        f["hol__block_day"] = local_date.map(dict(zip(days, pos))).fillna(0).astype("int8")
+    if "is_shift_workday" in panel:  # 调休 make-up working day (a Saturday/Sunday that is a workday)
+        f["hol__is_shift_workday"] = panel["is_shift_workday"].astype("int8")
     # reference-only: not available at forecast time
     for c in ORACLE_COLS:
         f[f"ref_wx_oracle__{c.removeprefix('oracle_')}"] = panel[c]

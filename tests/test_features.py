@@ -120,12 +120,15 @@ def test_weather_forecasts_are_day_ahead_and_geo_predates_period(cfg):
     assert cfg["weather"]["forecast_variant"] == "previous_day1"
     assert openmeteo.VARIANTS["fc_d1"][2] == "_previous_day1"
     sources = load_sources(cfg)
-    osm = sources["osm_newyork_20250101"]
+    osm = sources["osm_shandong_20250101"]
     assert osm["use"] == "main"
-    # replication timestamp of new-york-250101.osm.pbf (osmium header): 2025-01-01T21:21Z
+    # replication timestamp of shandong-250101.osm.pbf (osmium header): 2025-01-01T21:21Z
     snapshot = pd.Timestamp("2025-01-01T21:21Z")
     period_start = pd.Timestamp(str(cfg["study"]["period"][0])).tz_localize(cfg["study"]["tz"])
     assert snapshot < period_start
+    # the portal bus-stop snapshot (2025-04-23) precedes every evaluated forecast
+    bus = pd.Timestamp("2025-04-23 16:14", tz=cfg["study"]["tz"])
+    assert bus < pd.Timestamp(str(cfg["split"]["val"][0])).tz_localize(cfg["study"]["tz"])
     assert sources["openmeteo_historical_weather"]["use"] == "reference"
 
 

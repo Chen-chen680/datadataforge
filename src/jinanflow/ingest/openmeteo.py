@@ -40,7 +40,7 @@ def grid_points(bbox: list[float], spacing: float) -> pd.DataFrame:
 def _period_utc(cfg: Config) -> tuple[str, str]:
     start, end = (dt.date.fromisoformat(str(d)) for d in cfg["study"]["period"])
     # pad one day each side so local days fully covered after the UTC shift and lags
-    return str(start - dt.timedelta(days=8)), str(end + dt.timedelta(days=1))
+    return str(start - dt.timedelta(days=9)), str(end + dt.timedelta(days=1))  # 8-day warm-up + UTC offset
 
 
 def fetch(cfg: Config, variant: str) -> Path:

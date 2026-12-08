@@ -122,6 +122,10 @@ def add_calendar(panel: pd.DataFrame, tz: str, holidays: pd.DataFrame | None) ->
     panel["hour_start"] = local
     panel["local_date"] = local.dt.date
     if holidays is not None:
-        dates = set(pd.to_datetime(holidays["date"]).dt.date)
-        panel["is_holiday"] = panel["local_date"].isin(dates)
+        kind = holidays["type"].astype(str)
+        off = set(pd.to_datetime(holidays.loc[kind != "workday", "date"]).dt.date)
+        shift = set(pd.to_datetime(holidays.loc[kind == "workday", "date"]).dt.date)
+        panel["is_holiday"] = panel["local_date"].isin(off)
+        if shift:  # 调休: a weekend day declared a working day
+            panel["is_shift_workday"] = panel["local_date"].isin(shift)
     return panel
