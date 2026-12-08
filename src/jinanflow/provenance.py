@@ -16,6 +16,7 @@ import hashlib
 import sys
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import yaml
 
@@ -31,6 +32,8 @@ STAGE = StageInfo(
 )
 
 IGNORED_NAMES = frozenset({".gitkeep", "README.md"})
+# Times are recorded in the study timezone; the dev machine may run on another clock.
+SHANGHAI = ZoneInfo("Asia/Shanghai")
 
 
 class ProvenanceError(RuntimeError):
@@ -89,7 +92,7 @@ def register(
 
     stat = path.stat()
     if retrieved_at is None:  # download time is closer to the file's mtime than to now
-        retrieved_at = dt.datetime.fromtimestamp(stat.st_mtime).astimezone().isoformat(timespec="seconds")
+        retrieved_at = dt.datetime.fromtimestamp(stat.st_mtime, SHANGHAI).isoformat(timespec="seconds")
     entry = {
         "path": path.relative_to(cfg.root).as_posix(),
         "source": source_id,

@@ -4,6 +4,33 @@ Track: 跨域数据集融合（城市治理行业）. Team: DataForge (2 people)
 Development window: **2026-12-07 18:00 → 2026-12-10 17:59** (72 h).
 Plan written 2026-12-07, before the window opens. The data-portal facts below were checked against data.jinan.gov.cn that morning.
 
+> **Clock note.** The dev machine runs on Pacific Time. All times in this plan are Beijing time (Asia/Shanghai).
+
+## 0. Decision log
+
+| When (Beijing) | Gate | Decision | Evidence |
+|---|---|---|---|
+| 12-08 10:30 | **Gate 1: Tier A fails.** | Main study switches to **Tier C (NYC TLC)**, which the rules allow ("参赛者可自主选择城市或区域"). Jinan becomes a pilot chapter showing the same pipeline on the reference sources. | All 24 Tier A archives were downloaded anonymously and extracted, de-identified (46.2 M fixes, 6,995 devices). Full-fleet coverage exists only from 2025-06-24 19:00 to 06-26 22:00 (≈36 usable hours, with gaps), plus scattered fixes back to 2024-09. That is far too short for a chronological split with 24 h/168 h lags, and it contains no weekend. |
+| 12-08 10:30 | Gate 2 (pre-empted) | Tier B is not used. Its approval status is unknown and it can't be accelerated; if approval arrives, the pipeline's source adapters allow adding it. | — |
+
+Data findings that matter for the reports:
+- **Undocumented identifying columns.** The Tier A archives contain `sim`, `vehicle_no`, `driver_name` and `driver_card`, which the catalog doesn't list. The extractor never reads them and replaces `deviceno` with a salted hash.
+- **Fixed-width padding.** Fields are padded to 255 characters (78:1 compression); `add_time` always equals the GPS time.
+- **Air-quality coverage.** The AQ archives carry `s_createtime`, so publication latency can be measured rather than assumed.
+
+### Tier C sources (verified reachable 12-08)
+
+| Role | Source | Notes |
+|---|---|---|
+| Target | NYC TLC yellow + green trip records, 2025-03 → 2025-06 | Pickup time + zone |
+| Spatial unit | TLC taxi zones (263) | |
+| Weather forecast (`wfc`) | Open-Meteo Previous Runs (`*_previous_day1`) | |
+| Station meteorology (`wobs`) + observed rain labels | IEM ASOS METARs for Central Park, LGA and JFK | Near-real-time, t−1 |
+| Air quality (`aq`) | EPA AirNow hourly files | Near-real-time, t−1 |
+| Geo | OSM dated extract `new-york-250101.osm.pbf` | Predates the period |
+| Holidays | US federal holidays 2025 | Memorial Day in validation, Juneteenth in test, so the holiday group is testable |
+| Oracle weather (R1 only) | ERA5 via Open-Meteo | Reference experiment |
+
 ---
 
 ## 1. What changed since 项目预案.md

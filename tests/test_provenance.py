@@ -56,3 +56,15 @@ def test_rejects_unknown_source_and_files_outside_raw(cfg, tmp_path):
     outside.write_text("x\n", encoding="utf-8")
     with pytest.raises(ProvenanceError, match="must live under"):
         register(cfg, outside, "src_a")
+
+
+def test_repo_sources_registry_is_complete():
+    from jinanflow.config import load_config
+    from jinanflow.provenance import load_sources
+
+    sources = load_sources(load_config())
+    assert "jinan_taxi_gps_cruise" in sources
+    for source_id, meta in sources.items():
+        for field in ("name", "publisher", "role", "use", "license", "citation"):
+            assert meta.get(field), f"{source_id} lacks {field}"
+        assert meta["use"] in {"main", "reference", "fallback", "optional"}, source_id

@@ -123,7 +123,7 @@ sources:
     role: weather
     use: main                      # day-ahead forecasts; available at forecast time
     url: https://open-meteo.com/en/docs/previous-runs-api
-    license: CC BY 4.0 (free API: non-commercial use)
+    license: CC BY 4.0 (free API for non-commercial use)
     license_url: https://open-meteo.com/en/license
     citation: Weather data by Open-Meteo.com (CC BY 4.0); values resampled to H3 cells
     crs: wgs84
@@ -135,7 +135,7 @@ sources:
     role: weather
     use: reference                 # R1 oracle weather and rain-slice labels only
     url: https://open-meteo.com/en/docs/historical-weather-api
-    license: CC BY 4.0 (free API: non-commercial use)
+    license: CC BY 4.0 (free API for non-commercial use)
     license_url: https://open-meteo.com/en/license
     citation: Weather data by Open-Meteo.com (CC BY 4.0)
     crs: wgs84
@@ -146,7 +146,7 @@ sources:
     role: weather
     use: reference
     url: https://open-meteo.com/en/docs/historical-forecast-api
-    license: CC BY 4.0 (free API: non-commercial use)
+    license: CC BY 4.0 (free API for non-commercial use)
     license_url: https://open-meteo.com/en/license
     citation: Weather data by Open-Meteo.com (CC BY 4.0)
     crs: wgs84

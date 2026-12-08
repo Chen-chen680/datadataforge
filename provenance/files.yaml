@@ -1,1 +1,329 @@
-files: []
+files:
+- path: data/raw/jinan_air_quality_online/济南市空气质量在线监测数据202407141316.csv
+  source: jinan_air_quality_online
+  sha256: 23b8411c1f84734e286373c629c9e8dc2186af275396b67757accc86d62c496d
+  bytes: 131010
+  retrieved_at: '2026-12-08T10:13:35+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=DDB5DE789F594A3290AABFF8BDE97D5E&siteCode=370100000000
+  version: 济南市空气质量在线监测数据202407141316.csv (published 2024-07-15T22:39:12+08:00)
+  note: null
+- path: data/raw/jinan_air_quality_online/济南市空气质量在线监测数据202509030920.csv
+  source: jinan_air_quality_online
+  sha256: 23b8411c1f84734e286373c629c9e8dc2186af275396b67757accc86d62c496d
+  bytes: 131010
+  retrieved_at: '2026-12-08T10:13:36+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=11F7272BFD5840A3830E598C8AAFEF94&siteCode=370100000000
+  version: 济南市空气质量在线监测数据202509030920.csv (published 2025-09-03T09:20:40+08:00)
+  note: null
+- path: data/raw/jinan_air_quality_online/济南市空气质量在线监测数据_20240510_1.rar
+  source: jinan_air_quality_online
+  sha256: 9bd8fd7d518c9dbc0cfaf15ceda7c4562ea9941ddc80af1b41bcc472b48fb878
+  bytes: 97455647
+  retrieved_at: '2026-12-08T10:13:39+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=90ef3089-eb1b-42fe-8331-dd8495bd9dbf&siteCode=370100000000
+  version: 济南市空气质量在线监测数据_20240510_1.rar (published 2024-05-15T15:28:51+08:00)
+  note: null
+- path: data/raw/jinan_air_quality_online/济南市空气质量在线监测数据_20250623_0.rar
+  source: jinan_air_quality_online
+  sha256: bd15634b72f5013d8912b81ff372ac264d4e06fe8067748e511495c4a170f9b3
+  bytes: 36737516
+  retrieved_at: '2026-12-08T10:13:41+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=9c3d7a6a-7aed-48f7-8030-36f415bcba4e&siteCode=370100000000
+  version: 济南市空气质量在线监测数据_20250623_0.rar (published 2025-06-23T16:08:40+08:00)
+  note: null
+- path: data/raw/jinan_air_quality_online/济南市空气质量在线监测数据_20250623_1.rar
+  source: jinan_air_quality_online
+  sha256: c457ac31cbebcd169e56f5d253a164bd39f2c91c718d60bc17417d08a64f5e65
+  bytes: 36307713
+  retrieved_at: '2026-12-08T10:13:42+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=cb2ac2ec-4af0-4057-8276-d9474cbfd74a&siteCode=370100000000
+  version: 济南市空气质量在线监测数据_20250623_1.rar (published 2025-06-23T16:08:53+08:00)
+  note: null
+- path: data/raw/jinan_air_quality_online/济南市空气质量在线监测数据_20250623_2.rar
+  source: jinan_air_quality_online
+  sha256: c167742a085f62d8f72164c1c688538ce0476ef2260c38923a0a0da5055c589f
+  bytes: 36849954
+  retrieved_at: '2026-12-08T10:13:44+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=6b8bd9c7-2f31-4f2c-a78b-5a5c8f027cfa&siteCode=370100000000
+  version: 济南市空气质量在线监测数据_20250623_2.rar (published 2025-06-23T16:08:40+08:00)
+  note: null
+- path: data/raw/jinan_air_quality_online/济南市空气质量在线监测数据_20250623_3.rar
+  source: jinan_air_quality_online
+  sha256: d57fa71469375438a54f234be4532c4e84bb6d74364c8293128db5178c635914
+  bytes: 36912912
+  retrieved_at: '2026-12-08T10:13:45+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=9665ad9e-a8e5-4a85-85d8-fc70866d2bf4&siteCode=370100000000
+  version: 济南市空气质量在线监测数据_20250623_3.rar (published 2025-06-23T16:08:40+08:00)
+  note: null
+- path: data/raw/jinan_air_quality_online/济南市空气质量在线监测数据_20250623_4.rar
+  source: jinan_air_quality_online
+  sha256: d82085f87bdd8561c5e51e218e5021e079f2c7b80ba8a3dbf42f05feb4533fc8
+  bytes: 36892771
+  retrieved_at: '2026-12-08T10:13:47+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=c926e940-b7bb-47b4-9c1b-29ba0cc5aee1&siteCode=370100000000
+  version: 济南市空气质量在线监测数据_20250623_4.rar (published 2025-06-23T16:08:40+08:00)
+  note: null
+- path: data/raw/jinan_air_quality_online/济南市空气质量在线监测数据_20250623_5.rar
+  source: jinan_air_quality_online
+  sha256: de0843a3d90beb4f1e342dddbd07d28c1097f2232bb0ab37c73f93002d052788
+  bytes: 30204774
+  retrieved_at: '2026-12-08T10:13:48+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=1475827a-894c-4bca-9109-978c6e87f002&siteCode=370100000000
+  version: 济南市空气质量在线监测数据_20250623_5.rar (published 2025-06-23T16:08:40+08:00)
+  note: null
+- path: data/raw/jinan_air_quality_online/济南市空气质量在线监测数据_20250623_6.rar
+  source: jinan_air_quality_online
+  sha256: f9da3f9de262604bbbd13b047506f3569343b206122cf3a7bf548d346a8da1c3
+  bytes: 35684634
+  retrieved_at: '2026-12-08T10:13:49+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=617c79c7-8229-4340-9a24-b8e47172cef3&siteCode=370100000000
+  version: 济南市空气质量在线监测数据_20250623_6.rar (published 2025-06-23T16:08:53+08:00)
+  note: null
+- path: data/raw/jinan_air_quality_online/济南市空气质量在线监测数据_20250623_7.rar
+  source: jinan_air_quality_online
+  sha256: c3bceb67cb2ab170289d25fbc4d2d2823deaa30389f4b2e0dafdc1d47c18ec7f
+  bytes: 4002967
+  retrieved_at: '2026-12-08T10:13:50+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=b2c29ebf-234e-43b6-b326-a5925b13d9f4&siteCode=370100000000
+  version: 济南市空气质量在线监测数据_20250623_7.rar (published 2025-06-23T16:08:53+08:00)
+  note: null
+- path: data/raw/jinan_air_quality_online/济南市空气质量小时在线监测数据.rar
+  source: jinan_air_quality_online
+  sha256: c3985df09ee6184286921982c6d7d365d0e809651a0e7aebeb2cf403740dcc52
+  bytes: 62530911
+  retrieved_at: '2026-12-08T10:13:52+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=6641f7db-5375-4782-a157-96f8524396b6&siteCode=370100000000
+  version: 济南市空气质量小时在线监测数据.rar (published 2023-08-10T15:10:12+08:00)
+  note: null
+- path: data/raw/jinan_air_quality_online/济南市空气质量小时在线监测数据202404241254.csv
+  source: jinan_air_quality_online
+  sha256: 7b2a147efff1f6c5a6e040743e69b9e3785a691e8992dd442063bcd2911573ac
+  bytes: 120128
+  retrieved_at: '2026-12-08T10:13:52+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=41035977D524478B88BBF9EE338BF988&siteCode=370100000000
+  version: 济南市空气质量小时在线监测数据202404241254.csv (published 2024-04-24T12:54:41+08:00)
+  note: null
+- path: data/raw/jinan_air_quality_online/济南市空气质量小时在线监测数据202404260800.csv
+  source: jinan_air_quality_online
+  sha256: 898813a60c30dbcaf79de171e2a3d6b769960b0be5640550821e4eaec922aea2
+  bytes: 130824
+  retrieved_at: '2026-12-08T10:13:53+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=F83FCF64EFAB4926AC85CD8B9AC15C26&siteCode=370100000000
+  version: 济南市空气质量小时在线监测数据202404260800.csv (published 2024-04-27T11:05:20+08:00)
+  note: null
+- path: data/raw/jinan_air_quality_online/济南市空气质量小时在线监测数据_0.csv
+  source: jinan_air_quality_online
+  sha256: 12208925b47f6a87839b77409467ec8699aa7bf651341c7720a16cb294351526
+  bytes: 93754
+  retrieved_at: '2026-12-08T10:13:53+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=4D405DA21213492BB0FFE0CCD5B506E5&siteCode=370100000000
+  version: 济南市空气质量小时在线监测数据_0.csv (published 2023-09-07T08:14:20+08:00)
+  note: null
+- path: data/raw/jinan_bus_stops/公交站点202504231614.csv
+  source: jinan_bus_stops
+  sha256: 784eb7712bcc8bd14ffa9d084c67dd858b28a8382c157f7fd4e5f94fa3f449e5
+  bytes: 845440
+  retrieved_at: '2026-12-08T10:13:54+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=663557CF1491409A9970FB65ACDA6AD3&siteCode=370100000000
+  version: 公交站点202504231614.csv (published 2025-04-23T16:14:50+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS202602111055.csv
+  source: jinan_taxi_gps_cruise
+  sha256: 297d7d156ac21eeaedc9687ef9d2ff03dfc0bffe24a889c10339f8dac161453b
+  bytes: 109067
+  retrieved_at: '2026-12-08T10:10:37+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=C30750AE7A7F4EA187F685DBA85118DA&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS202602111055.csv (published 2026-02-11T10:56:09+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_0.rar
+  source: jinan_taxi_gps_cruise
+  sha256: 599b75c3c9dfb5b17c97c8bc1f1b38d8687785f074eb3aadf3f4448784b90bf2
+  bytes: 87036629
+  retrieved_at: '2026-12-08T10:12:14+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=b36b17db-a66c-4874-9a2b-6c24ba556e4a&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_0.rar (published 2026-10-22T17:20:25+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_10-11.rar
+  source: jinan_taxi_gps_cruise
+  sha256: fd1aef941b62669eec538a05f42f2fee96082d1df80001f3161e2ce2c7165363
+  bytes: 75384017
+  retrieved_at: '2026-12-08T10:12:20+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=eef196d2-ea72-4800-a929-f2f0ed7feeac&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_10-11.rar (published 2026-10-22T17:20:25+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_12-13.rar
+  source: jinan_taxi_gps_cruise
+  sha256: 4c807206ef3e7f1c346bf6b1aa20452cb45f7f9c105c336b6392ff2535f9b007
+  bytes: 98918316
+  retrieved_at: '2026-12-08T10:12:25+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=216d5fe1-6957-48eb-bcb9-58c7d2dbb84f&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_12-13.rar (published 2026-10-22T17:20:25+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_14-15.rar
+  source: jinan_taxi_gps_cruise
+  sha256: f404160440edda38d24504c39a63fa9db69e4606617bf483d913fa0b250f2b89
+  bytes: 103280175
+  retrieved_at: '2026-12-08T10:12:28+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=f15b2cf8-a614-4b7a-a8cc-c14ae7e847be&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_14-15.rar (published 2026-10-22T17:20:25+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_16-17.rar
+  source: jinan_taxi_gps_cruise
+  sha256: d4cd34dc079f3a77a0aff60a9ba95802ee90622c8eefc58677ac9c8f7f738c8f
+  bytes: 105395166
+  retrieved_at: '2026-12-08T10:12:32+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=8e2c5c9b-820f-420a-ab15-9be48e852d5a&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_16-17.rar (published 2026-10-22T17:20:25+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_18-19.rar
+  source: jinan_taxi_gps_cruise
+  sha256: 6ebcfb8469c6f6b343bbac2aee36d7fb8629def0415d1992d7c8346b85791df1
+  bytes: 104273349
+  retrieved_at: '2026-12-08T10:12:36+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=1bbaab3d-ee08-413f-8d21-36ca5b075eaf&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_18-19.rar (published 2026-10-22T17:20:25+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_2-3.rar
+  source: jinan_taxi_gps_cruise
+  sha256: 74102f408d59d98baf1b6e71b47d7c5112b03b82b377176c8c2a5f21157d3402
+  bytes: 90433801
+  retrieved_at: '2026-12-08T10:12:39+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=7d7fc799-9086-4ff4-9d15-1d6af71ed793&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_2-3.rar (published 2026-10-22T17:20:25+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_20-21.rar
+  source: jinan_taxi_gps_cruise
+  sha256: 827cd262cc1c456f0c964060ec136fb435acd65b369221492ad84eb92fb21df3
+  bytes: 95606081
+  retrieved_at: '2026-12-08T10:12:43+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=5f8462fc-be50-4230-a6ae-103dedb46bc9&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_20-21.rar (published 2026-10-22T17:20:25+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_22-23.rar
+  source: jinan_taxi_gps_cruise
+  sha256: 9a9abaa8dc02fdb475512ec2f6f94673a62d370b912dc80173350a2d975a98b3
+  bytes: 83705663
+  retrieved_at: '2026-12-08T10:12:46+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=6b276ae2-36ad-4a41-9423-257d64c39379&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_22-23.rar (published 2026-10-22T17:20:25+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_24-25.rar
+  source: jinan_taxi_gps_cruise
+  sha256: 7782a5c747b1221a13a28125db37ebe246f2c8d90318f384a8a94e440eb45acf
+  bytes: 102674313
+  retrieved_at: '2026-12-08T10:12:50+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=6eee69d2-4c39-4939-a338-aeaf6ce3f21c&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_24-25.rar (published 2026-10-22T17:20:25+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_26-27.rar
+  source: jinan_taxi_gps_cruise
+  sha256: fc87bea7791ddb578aed4d2a0140fd9808776dfeab09872e6e282a34f396d25e
+  bytes: 96445321
+  retrieved_at: '2026-12-08T10:12:53+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=bc3198e0-59d3-4e5b-9134-f7e7848782d1&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_26-27.rar (published 2026-10-22T17:20:25+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_28-29.rar
+  source: jinan_taxi_gps_cruise
+  sha256: b349e3cf6d8bd94879d6ee5003351ecc61a4ad208059874b9791d021e58388f2
+  bytes: 89470765
+  retrieved_at: '2026-12-08T10:12:56+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=a750f6c8-9aa7-43b1-9a92-5d84035195e0&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_28-29.rar (published 2026-10-22T17:20:42+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_30-31.rar
+  source: jinan_taxi_gps_cruise
+  sha256: 5ae553d629ed3c1db62b3c7c7e9ebc48599d47495bd6c67c2c96df0bced76702
+  bytes: 88146141
+  retrieved_at: '2026-12-08T10:13:00+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=063b2dbe-ddc4-4f10-b31d-6138fbd768bb&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_30-31.rar (published 2026-10-22T17:20:42+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_32-33.rar
+  source: jinan_taxi_gps_cruise
+  sha256: 53d3ca0b0d260ea4ebab961865407943a01f9d16599817babbe2634be23e694b
+  bytes: 89803045
+  retrieved_at: '2026-12-08T10:13:03+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=65532b11-266c-4927-b83e-99909f7c3e96&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_32-33.rar (published 2026-10-22T17:20:42+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_34-35.rar
+  source: jinan_taxi_gps_cruise
+  sha256: d47e41dfd739e6e3103636e44db27b1d47de45f946e938dc448902270cbae9d1
+  bytes: 87675040
+  retrieved_at: '2026-12-08T10:13:06+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=b869fb70-c06d-4b39-b3a5-6c189118ecae&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_34-35.rar (published 2026-10-22T17:20:42+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_36-37.rar
+  source: jinan_taxi_gps_cruise
+  sha256: 5ec0ddb44db830fdb5275b0a0f656232b0297dbe84a26d2140a53cd462a61995
+  bytes: 96654145
+  retrieved_at: '2026-12-08T10:13:10+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=901615b1-bd00-4f0c-aeaf-50e2101aa9ab&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_36-37.rar (published 2026-10-22T17:20:42+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_38-39.rar
+  source: jinan_taxi_gps_cruise
+  sha256: 927c44a94986f088e61dc99d0cdd787fab7971c57c1730b91f7502edbcab044d
+  bytes: 102346876
+  retrieved_at: '2026-12-08T10:13:13+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=e741f239-ae43-4a20-92b6-f03716ba96c9&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_38-39.rar (published 2026-10-22T17:20:42+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_4-5.rar
+  source: jinan_taxi_gps_cruise
+  sha256: 2e86ae4c860190b0eabc1bb93b36fb51ea84522d369d5454c69e34c1626e4953
+  bytes: 105364248
+  retrieved_at: '2026-12-08T10:13:17+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=a457d79a-1fcb-423d-8636-577fc944b833&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_4-5.rar (published 2026-10-22T17:20:25+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_40-41.rar
+  source: jinan_taxi_gps_cruise
+  sha256: edd9549b7018329d64bef3d9ecdfdefb4a6e879265867103c02c677a131eae2b
+  bytes: 90488636
+  retrieved_at: '2026-12-08T10:13:21+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=1926901b-f64e-4624-9cae-80eb8e0cfe94&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_40-41.rar (published 2026-10-22T17:20:42+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_42-43.rar
+  source: jinan_taxi_gps_cruise
+  sha256: db9a7eee042ed8e1d19b172d2107765478f8c6da4a37e33b0da8eada6ff2a47d
+  bytes: 94998502
+  retrieved_at: '2026-12-08T10:13:25+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=18f208a2-e252-4884-9667-2595961e4913&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_42-43.rar (published 2026-10-22T17:20:42+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_44-45.rar
+  source: jinan_taxi_gps_cruise
+  sha256: 7366df7fc486296684f1c20db23eaf49eb540dfc5e29ce626d06e9e25a7f77f8
+  bytes: 78608888
+  retrieved_at: '2026-12-08T10:13:28+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=eb8190a9-2dbe-4cba-85e7-00ab6f988dcf&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_44-45.rar (published 2026-10-22T17:20:25+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_46.rar
+  source: jinan_taxi_gps_cruise
+  sha256: 44707e776ea84e58e4a3dcc05fccf33bb63f9ac3b8bdec8478e4fdd8cf9b4381
+  bytes: 12907398
+  retrieved_at: '2026-12-08T10:13:28+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=ffbcdd34-9ae0-4cf1-acfe-f90804003436
+  version: 出租车定位巡航历史数据GPS_46.rar (published 2026-10-22T17:20:42+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_6-7.rar
+  source: jinan_taxi_gps_cruise
+  sha256: e7f1246b1145f8a9d66329c556db8a0456cae9e7b3e2dcc0ebb5028c2727b179
+  bytes: 88649273
+  retrieved_at: '2026-12-08T10:13:31+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=01288d07-7396-40fc-a513-37b859be2e12&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_6-7.rar (published 2026-10-22T17:20:25+08:00)
+  note: null
+- path: data/raw/jinan_taxi_gps_cruise/出租车定位巡航历史数据GPS_8-9.rar
+  source: jinan_taxi_gps_cruise
+  sha256: 9115a6783bf1863bdca8fe98f445c43a183a23a96a389a6226fd8b97c8d33119
+  bytes: 93902971
+  retrieved_at: '2026-12-08T10:13:35+08:00'
+  url: http://data.jinan.gov.cn/rcservice/docouter?docid=001e7bb4-0feb-4988-bdac-da69e1b37768&siteCode=370100000000
+  version: 出租车定位巡航历史数据GPS_8-9.rar (published 2026-10-22T17:20:25+08:00)
+  note: null
