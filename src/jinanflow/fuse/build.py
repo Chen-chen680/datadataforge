@@ -95,6 +95,10 @@ def build_panel(cfg: Config) -> tuple[pd.DataFrame, dict]:
     panel = add_calendar(panel, tz, holidays)
     panel["in_period"] = panel["hour_utc"] >= hours[0]
     panel = panel.sort_values(["cell_id", "hour_utc"]).reset_index(drop=True)
+    # float32 storage: exact for counts, finer than every source's resolution; the release
+    # and the internal panel are byte-identical inputs to the feature stage
+    floats = panel.select_dtypes("float64").columns
+    panel[floats] = panel[floats].astype("float32")
 
     in_period = panel[panel.in_period]
     meta = {

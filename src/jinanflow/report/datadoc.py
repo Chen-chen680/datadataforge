@@ -56,7 +56,7 @@ def release_dataset(cfg: Config, panel: pd.DataFrame, version: str) -> dict:
     out_dir = release_dir(cfg, version)
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"nyc_taxi_fused_panel_v{version}.parquet"
-    panel.reset_index(drop=True).to_parquet(out, index=False, compression="zstd")
+    panel.reset_index(drop=True).to_parquet(out, index=False, compression="zstd", compression_level=19)
     cells = gpd.read_file(cfg.path_for("processed") / "cells.geojson")
     cells_out = out_dir / f"nyc_taxi_zones_cells_v{version}.geojson"
     cells.to_file(cells_out, driver="GeoJSON")
