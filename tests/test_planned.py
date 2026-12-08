@@ -7,7 +7,7 @@ milestone tags (dataset-v1.0, results-v1.0, submission).
 import pytest
 
 PLANNED = [
-    ("test_gps_pickups", "T11", "Jinan pilot: synthetic track -> expected pickups; dedupe; long gap uncertain"),
+    ("test_gps_pickups", "T11", "Jinan pilot (not built: 36 h of GPS cannot support the study; see 数据说明 §8)"),
 ]
 # Implemented in tests/test_features.py: grid/panel integrity, no leakage, availability, rolling folds.
 

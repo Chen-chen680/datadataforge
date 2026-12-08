@@ -4,6 +4,7 @@ grouped SHAP and typical cases. Writes CSV tables under reports/tables/."""
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -117,6 +118,29 @@ def run(ctx: RunContext) -> None:
     resp = pd.DataFrame({sl: {"mean_pickups_per_cell_hour": float(test.loc[m, "y"].mean()), "n": int(m.sum())}
                          for sl, m in masks.items() if m.sum()}).T
     resp.to_csv(tables / "demand_by_condition.csv")
+
+    # 6) spatial scale: zone forecasts summed to borough and city
+    from jinanflow.evaluation.scale import aggregate_mae
+
+    cells_tab = cfg.path_for("processed") / "cells.parquet"
+    if cells_tab.exists():
+        borough = pd.read_parquet(cells_tab, columns=["cell_id", "group"]).set_index("cell_id")["group"]
+    else:  # reviewer path: zone table shipped in the release folder
+        import geopandas as gpd
+
+        from jinanflow.fuse import PANEL_VERSION
+        from jinanflow.report.datadoc import release_dir
+
+        geo = next(release_dir(cfg, PANEL_VERSION).glob("*cells*.geojson"))
+        borough = gpd.read_file(geo)[["cell_id", "group"]].set_index("cell_id")["group"]
+    scale_models = [m for m in ("G0", "G0+W", "G0+G", "G0+W+G", "ALL", "R1_oracle_weather") if f"pred_{m}" in test]
+    aggregate_mae(test, borough, scale_models).to_csv(tables / "scale_sensitivity.csv", index=False)
+
+    # 7) descriptive demand response by condition (whole study period, observed values)
+    from jinanflow.evaluation.descriptive import demand_response
+
+    panel_path = Path(ctx.from_panel) if ctx.from_panel else cfg.path_for("processed") / "panel.parquet"
+    demand_response(pd.read_parquet(panel_path), cfg).to_csv(tables / "demand_response.csv", index=False)
 
     summary["mae_overall"] = mae["overall"].round(4).to_dict()
     summary["gain_ALL_overall"] = boot[(boot.experiment == MAIN_NEW) & (boot.slice == "overall")].iloc[0].to_dict()

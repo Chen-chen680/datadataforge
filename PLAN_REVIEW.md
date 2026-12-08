@@ -1,5 +1,7 @@
 # Plan review: is JinanFlow on-topic (切题)?
 
+> **Update 2026-12-08 (Beijing).** Gate 1 failed for Jinan, so the main study now runs on NYC (see `PLAN.md` §0). The design, rules and stage structure below still apply; Jinan-specific sources and H3 cells are replaced by NYC sources and TLC taxi zones. The final requirement-to-evidence checklist is the appendix of `docs/技术报告.md`.
+
 Reviewed `PLAN.md` (2026-12-07) and `项目预案.md` against every requirement in `参赛说明.md`.
 
 **Verdict: on-topic.** The core of the plan matches the track's own example task: hourly pickups per region, predicted one hour ahead, a trip-history-only baseline, and a source-by-source ablation. Nothing needs a change of direction. The review found **14 gaps**, all fixable within the window:

@@ -132,6 +132,14 @@ Test period {cfg['split']['test'][0]} .. {cfg['split']['test'][1]} (local), {sum
 
 {_md(shap.reset_index().rename(columns={"index": "group"}), "{:.4f}")}
 
+## Table 7. Spatial scale: zone forecasts summed to borough / city (MAE, % vs G0)
+
+{_md(pd.read_csv(tables / "scale_sensitivity.csv"), "{:.3f}")}
+
+## Table 8. Demand response by condition (city-wide, whole study period)
+
+{_md(pd.read_csv(tables / "demand_response.csv"), "{:.3f}")}
+
 ## QC headline
 
 ```json
