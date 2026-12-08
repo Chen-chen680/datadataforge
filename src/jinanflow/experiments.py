@@ -21,7 +21,7 @@ REFERENCE_SECTION = "reference"
 REFERENCE_PREFIX = "ref_"
 SECTIONS = ("main", "loo", "weather_split", REFERENCE_SECTION)
 KNOWN_PREFIXES = frozenset(
-    {"g0", "wfc", "wobs", "aq", "geo", "hol", "ref_wx_oracle", "ref_fac_post"}
+    {"g0", "wfc", "wobs", "aq", "geo", "hol", "ref_wx_oracle", "ref_wobs_now", "ref_fac_post"}
 )
 
 

@@ -1,0 +1,72 @@
+{
+  "config_hash": "c9718a96f431",
+  "git_sha": "41dc446",
+  "integrity": {
+    "rows": 820297,
+    "cells": 263,
+    "hours": 3119
+  },
+  "source_missing_hours": 0,
+  "dst_days": {
+    "2025-03-09": 23
+  },
+  "null_share": {
+    "pickups": 0.0,
+    "fc_precip_mm": 0.0,
+    "fc_temp_c": 0.0,
+    "fc_apparent_temp_c": 0.0,
+    "fc_rh": 0.0,
+    "fc_wind_ms": 0.0,
+    "oracle_precip_mm": 0.0,
+    "oracle_temp_c": 0.0,
+    "oracle_apparent_temp_c": 0.0,
+    "oracle_rh": 0.0,
+    "oracle_wind_ms": 0.0,
+    "obs_temp_c": 0.0014,
+    "obs_rh": 0.0014,
+    "obs_wind_ms": 0.0014,
+    "obs_pressure_hpa": 0.0014,
+    "obs_precip_mm": 0.0014,
+    "aq_pm25": 0.0001,
+    "aq_o3": 0.0016,
+    "aq_no2": 0.0634
+  },
+  "station_missing_share": {
+    "obs_missing": 0.0014,
+    "aq_missing": 0.0642,
+    "aq_mean_n_stations": 3.77
+  },
+  "target": {
+    "observed_rows": 769801,
+    "true_zero_rows": 277590,
+    "true_zero_share": 0.3606,
+    "mean": 22.336,
+    "max": 1000.0
+  },
+  "tlc_cleaning": {
+    "yellow_outside_file_month": 84,
+    "yellow_bad_duration": 5821,
+    "yellow_unknown_zone": 36508,
+    "yellow_dst_nonexistent": 0,
+    "yellow_rows_read": 17030615,
+    "yellow_rows_kept": 16988246,
+    "green_outside_file_month": 49,
+    "green_bad_duration": 2043,
+    "green_unknown_zone": 668,
+    "green_dst_nonexistent": 0,
+    "green_rows_read": 208460,
+    "green_rows_kept": 205701
+  },
+  "spatial": {
+    "cells": 263,
+    "cells_with_facilities": 260,
+    "facilities_matched": 56151
+  },
+  "alignment": {
+    "corr_fc_obs_temp": 0.969,
+    "corr_fc_obs_precip": 0.324,
+    "corr_oracle_obs_precip": 0.532,
+    "lagged_temp_corr_best_shift_h": 0
+  },
+  "abnormal_hours": 29
+}

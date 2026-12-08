@@ -11,7 +11,7 @@ sources:
     name: 出租车定位巡航历史数据GPS
     publisher: 济南市交通运输局
     role: target
-    use: main                      # Tier A
+    use: optional                  # Jinan pilot chapter (PLAN.md §0)
     url: http://data.jinan.gov.cn/jinan/catalog/abf6a9865d77474cbb46828f1c30a88d
     open_attribute: 无条件开放
     license: 济南市公共数据开放网 公共数据开放平台数据使用许可
@@ -57,7 +57,7 @@ sources:
     name: 济南市空气质量在线监测数据
     publisher: 济南市生态环境局
     role: air_quality+station_meteorology
-    use: main
+    use: optional                  # Jinan pilot chapter (PLAN.md §0)
     url: http://data.jinan.gov.cn/jinan/catalog/c98ead618cf846a7aff667311e834228
     open_attribute: 无条件开放
     license: 济南市公共数据开放网 公共数据开放平台数据使用许可
@@ -71,7 +71,7 @@ sources:
     name: 济南市公交站点
     publisher: 济南市交通运输局
     role: geo
-    use: main                      # snapshot 2025-04 predates the study period
+    use: optional                  # Jinan pilot chapter (PLAN.md §0)
     url: http://data.jinan.gov.cn/jinan/catalog/db88feae403a481cb12e73e73517d59c
     open_attribute: 无条件开放
     license: 济南市公共数据开放网 公共数据开放平台数据使用许可
@@ -155,7 +155,7 @@ sources:
     name: OpenStreetMap China extract, 2025-01-01 snapshot
     publisher: OpenStreetMap contributors (via Geofabrik)
     role: geo
-    use: main                      # dated before the study period
+    use: optional                  # Jinan pilot chapter (PLAN.md §0)
     url: https://download.geofabrik.de/asia/china/china-250101.osm.pbf
     license: ODbL 1.0
     license_url: https://www.openstreetmap.org/copyright
@@ -173,12 +173,66 @@ sources:
     citation: 国务院办公厅关于2025年部分节假日安排的通知
 
   nyc_tlc_trips:
-    name: NYC TLC Trip Record Data (yellow + green)
+    name: NYC TLC Trip Record Data (yellow + green taxi)
     publisher: NYC Taxi & Limousine Commission
     role: target
-    use: fallback                  # Tier C; only if Gate 1 and Gate 2 both fail
+    use: main                      # Tier C, main study since Gate 1 (PLAN.md §0)
     url: https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
-    license: NYC Open Data terms of use
+    license: NYC Open Data Terms of Use (public data, attribution requested)
+    license_url: https://opendata.cityofnewyork.us/overview/#termsofuse
     citation: NYC Taxi & Limousine Commission, TLC Trip Record Data
     crs: none (taxi zone IDs)
-    timezone: America/New_York
+    timezone: America/New_York (naive local timestamps; DST)
+
+  nyc_taxi_zones:
+    name: NYC TLC Taxi Zones (shapefile + lookup)
+    publisher: NYC Taxi & Limousine Commission
+    role: spatial_unit
+    use: main
+    url: https://d37ci6vzurychx.cloudfront.net/misc/taxi_zones.zip
+    license: NYC Open Data Terms of Use
+    license_url: https://opendata.cityofnewyork.us/overview/#termsofuse
+    citation: NYC Taxi & Limousine Commission, Taxi Zone Shapefile
+    crs: EPSG:2263 (converted to WGS-84)
+
+  iem_asos_nyc:
+    name: ASOS hourly METAR observations (KNYC Central Park, KLGA, KJFK) via IEM
+    publisher: Iowa Environmental Mesonet (Iowa State University); observations by NWS/FAA
+    role: station_meteorology+rain_labels
+    use: main                      # wobs group at t-1; observed precipitation for rain slices
+    url: https://mesonet.agron.iastate.edu/request/download.phtml
+    license: public domain observations; IEM requests acknowledgement
+    citation: Iowa Environmental Mesonet ASOS archive (mesonet.agron.iastate.edu)
+    crs: wgs84
+    timezone: UTC
+
+  airnow_hourly:
+    name: EPA AirNow hourly observation files (HourlyData) and monitoring site locations
+    publisher: U.S. EPA AirNow
+    role: air_quality
+    use: main                      # aq group at t-1; preliminary near-real-time data
+    url: https://files.airnowtech.org/airnow/
+    license: U.S. government work, public domain; data are preliminary and unvalidated
+    citation: U.S. EPA AirNow (www.airnow.gov)
+    crs: wgs84
+    timezone: UTC
+
+  osm_newyork_20250101:
+    name: OpenStreetMap New York State extract, 2025-01-01 snapshot
+    publisher: OpenStreetMap contributors (via Geofabrik)
+    role: geo
+    use: main                      # dated before the study period
+    url: https://download.geofabrik.de/north-america/us/new-york-250101.osm.pbf
+    license: ODbL 1.0
+    license_url: https://www.openstreetmap.org/copyright
+    citation: © OpenStreetMap contributors
+    crs: wgs84
+
+  us_federal_holidays_2025:
+    name: U.S. federal holidays 2025 (OPM)
+    publisher: U.S. Office of Personnel Management
+    role: holiday
+    use: main                      # Memorial Day (validation) and Juneteenth (test) fall in the period
+    url: https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/
+    license: U.S. government work, public domain
+    citation: U.S. Office of Personnel Management, Federal Holidays 2025

@@ -4,7 +4,8 @@
 #
 # Prefixes: g0 (trip history + timestamp), wfc (day-ahead weather forecast), wobs (station
 # meteorology, t-1), aq (pollutants, t-1), geo (pre-period facilities), hol (holiday calendar),
-# ref_wx_oracle (observed/reanalysis weather), ref_fac_post (post-period facility snapshots).
+# ref_wx_oracle (ERA5 reanalysis at the target hour), ref_wobs_now (station observations at the
+# target hour, i.e. not yet observed at forecast time).
 # ref_* prefixes may appear only in the `reference` section (rule 一.3).
 
 main:
@@ -13,17 +14,19 @@ main:
   G0+G:    [g0, geo]
   G0+W+G:  [g0, wfc, wobs, geo]
   G0+A:    [g0, aq]
-  ALL:     [g0, wfc, wobs, aq, geo]
+  G0+H:    [g0, hol]
+  ALL:     [g0, wfc, wobs, aq, geo, hol]
 
 loo:
-  ALL-W:   [g0, aq, geo]
-  ALL-A:   [g0, wfc, wobs, geo]
-  ALL-G:   [g0, wfc, wobs, aq]
+  ALL-W:   [g0, aq, geo, hol]
+  ALL-A:   [g0, wfc, wobs, geo, hol]
+  ALL-G:   [g0, wfc, wobs, aq, hol]
+  ALL-H:   [g0, wfc, wobs, aq, geo]
 
 weather_split:
   G0+wfc:  [g0, wfc]
   G0+wobs: [g0, wobs]
 
 reference:
-  R1_oracle_weather:         [g0, ref_wx_oracle, wobs, aq, geo]
-  R2_post_period_facilities: [g0, wfc, wobs, aq, geo, ref_fac_post]
+  R1_oracle_weather:     [g0, ref_wx_oracle, wobs, aq, geo, hol]
+  R2_same_hour_obs:      [g0, wfc, wobs, ref_wobs_now, aq, geo, hol]

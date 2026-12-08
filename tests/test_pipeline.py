@@ -23,5 +23,11 @@ def test_unknown_stage_is_a_usage_error():
         main(["--stage", "nope"])
 
 
-def test_unimplemented_stage_exits_with_code_2():
-    assert main(["--stage", "ingest"]) == 2
+def test_unimplemented_stage_exits_with_code_2(monkeypatch):
+    import jinanflow.qc as qc
+
+    def not_built(ctx):
+        raise NotImplementedError("T14")
+
+    monkeypatch.setattr(qc, "run", not_built)
+    assert main(["--stage", "qc"]) == 2
