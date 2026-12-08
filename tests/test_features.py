@@ -122,7 +122,10 @@ def test_weather_forecasts_are_day_ahead_and_geo_predates_period(cfg):
     sources = load_sources(cfg)
     osm = sources["osm_newyork_20250101"]
     assert osm["use"] == "main"
-    assert pd.Timestamp("2025-01-01") < pd.Timestamp(str(cfg["study"]["period"][0]))
+    # replication timestamp of new-york-250101.osm.pbf (osmium header): 2025-01-01T21:21Z
+    snapshot = pd.Timestamp("2025-01-01T21:21Z")
+    period_start = pd.Timestamp(str(cfg["study"]["period"][0])).tz_localize(cfg["study"]["tz"])
+    assert snapshot < period_start
     assert sources["openmeteo_historical_weather"]["use"] == "reference"
 
 

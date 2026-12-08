@@ -1,10 +1,10 @@
 {
-  "config_hash": "e2892d4cd3d4",
-  "git_sha": "7b122a4",
+  "config_hash": "bc6b2d88cc65",
+  "git_sha": "9bf8260",
   "integrity": {
-    "rows": 1192705,
+    "rows": 1186393,
     "cells": 263,
-    "hours": 4535
+    "hours": 4511
   },
   "source_missing_hours": 0,
   "dst_days": {
@@ -29,18 +29,18 @@
     "obs_precip_mm": 0.0009,
     "aq_pm25": 0.0001,
     "aq_o3": 0.003,
-    "aq_no2": 0.0555
+    "aq_no2": 0.0556
   },
   "station_missing_share": {
     "obs_missing": 0.0009,
-    "aq_missing": 0.0579,
+    "aq_missing": 0.058,
     "aq_mean_n_stations": 3.79
   },
   "target": {
-    "observed_rows": 1142209,
-    "true_zero_rows": 449229,
-    "true_zero_share": 0.3933,
-    "mean": 21.292,
+    "observed_rows": 1135897,
+    "true_zero_rows": 446400,
+    "true_zero_share": 0.393,
+    "mean": 21.33,
     "max": 1062.0
   },
   "tlc_cleaning": {
@@ -65,15 +65,15 @@
   "alignment": {
     "corr_fc_obs_temp": 0.982,
     "corr_fc_obs_precip": 0.294,
-    "corr_oracle_obs_precip": 0.622,
+    "corr_oracle_obs_precip": 0.621,
     "lagged_temp_corr_best_shift_h": 0,
     "oracle_vs_obs_precip_corr_by_shift": {
       "-2": 0.344,
       "-1": 0.502,
-      "0": 0.622,
+      "0": 0.621,
       "1": 0.547,
       "2": 0.431
     }
   },
-  "abnormal_hours": 67
+  "abnormal_hours": 53
 }

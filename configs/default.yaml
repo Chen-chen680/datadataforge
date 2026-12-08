@@ -4,7 +4,8 @@
 study:
   city: nyc
   bbox: [-74.26, 40.49, -73.70, 40.92]   # lon_min, lat_min, lon_max, lat_max (WGS-84), NYC five boroughs
-  period: [2025-01-01, 2025-06-30]       # inclusive local days; Jan-Feb give the training set 3 federal holidays
+  period: [2025-01-02, 2025-06-30]       # inclusive local days; starts after the OSM snapshot (2025-01-01T21:21Z);
+                                         # Jan-Feb give the training set 2 federal holidays (MLK Day, Presidents' Day)
   tz: America/New_York                   # DST starts 2025-03-09 02:00 (handled on a UTC hourly index)
 
 grid:
@@ -13,7 +14,7 @@ grid:
   excluded_zones: [264, 265]             # TLC "Unknown" / "Outside of NYC"
 
 split:                                   # chronological; inclusive local days; test strictly after train
-  train: [2025-01-01, 2025-05-18]
+  train: [2025-01-02, 2025-05-18]
   val:   [2025-05-19, 2025-06-01]
   test:  [2025-06-02, 2025-06-30]
   rolling_origin:                        # supplementary backtest folds (train starts at period start)

@@ -30,11 +30,13 @@ def complete_grid(cell_ids, hours_utc: pd.DatetimeIndex) -> pd.DataFrame:
     return idx.to_frame(index=False)
 
 
-def source_status(city_hourly: pd.Series, tz: str, ratio: float) -> pd.Series:
-    """'observed' or 'source_missing' per UTC hour from the city-wide total."""
+def source_status(city_hourly: pd.Series, tz: str, ratio: float, reference: pd.Series | None = None) -> pd.Series:
+    """'observed' or 'source_missing' per UTC hour from the city-wide total. Medians per local
+    hour-of-week come from the `reference` hours (default: all)."""
     local = city_hourly.index.tz_convert(tz)
     how = pd.Series(local.day_of_week * 24 + local.hour, index=city_hourly.index)
-    median = city_hourly.groupby(how).transform("median")
+    ref = city_hourly if reference is None else city_hourly[reference.reindex(city_hourly.index, fill_value=False)]
+    median = how.map(ref.groupby(how[ref.index]).median())
     missing = (city_hourly < ratio * median) | (city_hourly <= 0)
     return pd.Series(np.where(missing, "source_missing", "observed"), index=city_hourly.index)
 

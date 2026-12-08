@@ -51,9 +51,11 @@ def build_panel(cfg: Config) -> tuple[pd.DataFrame, dict]:
         panel[col] = panel[col].fillna(0.0)
 
     city = panel.groupby("hour_utc")["pickups"].sum()
-    # medians over the study period only; warm-up days precede the TLC files -> source_missing
-    status = source_status(city.loc[hours], tz, cfg["missing"]["source_missing_ratio"])
-    status = status.reindex(hours_all, fill_value="source_missing")
+    # medians over the study period; warm-up hours keep real counts where a TLC file covers them
+    in_study = pd.Series(hours_all.isin(hours), index=hours_all)
+    status = source_status(city, tz, cfg["missing"]["source_missing_ratio"], reference=in_study)
+    tlc_start = pd.Timestamp(f"{cfg['tlc']['months'][0]}-01").tz_localize(tz).tz_convert("UTC")
+    status[status.index < tlc_start] = "source_missing"  # before the first TLC file
     panel["pickups_status"] = panel["hour_utc"].map(status)
     missing = panel["pickups_status"] == "source_missing"
     panel.loc[missing, ["pickups", "yellow", "green"]] = float("nan")
