@@ -60,9 +60,10 @@ def run(ctx: RunContext) -> None:
               "high_activity_cells"]
     render.slice_heatmap(boot, MAIN + ["G0+wfc", "G0+wobs", "R1_oracle_weather"], slices, SLICE_LABELS,
                          figs / "fig_gain_by_slice.png")
+    render.naive_vs_gated(boot, MAIN, figs / "fig_naive_vs_gated.png")
     shap = pd.read_csv(tables / "shap_groups_ALL.csv", index_col=0)
-    render.group_bars(shap["share"], figs / "fig_shap_groups.png", "Share of mean |SHAP| by source group (ALL model)",
-                      "share of total attribution")
+    render.group_bars(shap["share"], figs / "fig_shap_groups.png",
+                      "Share of mean |SHAP| by source group (ALL residual model)", "share of the residual's attribution")
     from jinanflow.fuse import PANEL_VERSION
     from jinanflow.report.datadoc import release_dir
 

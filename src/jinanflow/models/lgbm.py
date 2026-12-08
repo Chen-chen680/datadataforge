@@ -7,6 +7,7 @@ uses the validation split only; the test split is never seen during fitting.
 
 from __future__ import annotations
 
+import gc
 import time
 from dataclasses import dataclass
 
@@ -67,6 +68,7 @@ def fit_predict(
     *,
     objective: str | None = None,
     seeds: list[int] | None = None,
+    keep_models: bool = True,
 ) -> FitResult:
     objective = objective or model_cfg["objective"]
     fwd, inv = _transform(objective)
@@ -75,7 +77,7 @@ def fit_predict(
     t0 = time.time()
     pv, pt, iters, models = [], [], [], []
     for seed in seeds:
-        dtrain = lgb.Dataset(X_train, fwd(y_train), categorical_feature=cats, free_raw_data=False)
+        dtrain = lgb.Dataset(X_train, fwd(y_train), categorical_feature=cats)
         dval = lgb.Dataset(X_val, fwd(y_val), reference=dtrain, categorical_feature=cats)
         booster = lgb.train(
             lgb_params(model_cfg, seed, objective),
@@ -88,7 +90,10 @@ def fit_predict(
         pv.append(np.clip(inv(booster.predict(X_val, num_iteration=it)), 0, None))
         pt.append(np.clip(inv(booster.predict(X_test, num_iteration=it)), 0, None))
         iters.append(int(it))
-        models.append(booster)
+        if keep_models:
+            models.append(booster)
+        del dtrain, dval, booster
+        gc.collect()
     return FitResult(np.mean(pv, axis=0), np.mean(pt, axis=0), iters, time.time() - t0, models)
 
 
@@ -131,7 +136,7 @@ class Backbone:
 def fit_backbone(X_tr, y_tr, X_va, y_va, score_sets: dict, model_cfg: dict, seed: int) -> Backbone:
     objective = model_cfg["objective"]
     cats = [c for c in CATEGORICAL if c in X_tr.columns]
-    dtr = lgb.Dataset(X_tr, _target(objective, y_tr), categorical_feature=cats, free_raw_data=False)
+    dtr = lgb.Dataset(X_tr, _target(objective, y_tr), categorical_feature=cats)
     dva = lgb.Dataset(X_va, _target(objective, y_va), reference=dtr, categorical_feature=cats)
     booster = lgb.train(
         lgb_params(model_cfg, seed, objective), dtr, num_boost_round=model_cfg["num_boost_round"],

@@ -81,6 +81,10 @@ Feature columns are named `<group>__<feature>`:
 | `hol` | Federal holiday, day before, day after | Published calendar |
 | `ref_*` | ERA5 reanalysis and same-hour observations | **Not available.** Used only in the labelled reference experiments R1/R2 |
 
+**Model: gated residual fusion.** A frozen LightGBM backbone (Tweedie, G0 features only) is shared by every experiment. Each experiment continues boosting from the backbone's raw scores using its own columns. All experiments use the same parameters, with early stopping on validation. A source without transferable signal stops after a few trees and leaves the forecast at the backbone.
+
+We use this design because, on validation, a naive single model over all columns was worse than G0 even when given oracle weather. Every weather value is shared by all 263 zones of an hour, so the trees could isolate and memorise individual training events. The naive variant is still trained and reported as a comparison (`pred_naive_*`).
+
 `experiments.py` enforces three rules:
 - G0 is trip history only.
 - Every experiment contains G0.

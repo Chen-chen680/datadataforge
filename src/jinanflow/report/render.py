@@ -191,3 +191,26 @@ def coverage_heatmap(cov: pd.DataFrame, path):
     cb.outline.set_visible(False)
     ax.set_title("Daily coverage per fused field (zone-hours with a value)")
     return _save(fig, path)
+
+
+def naive_vs_gated(boot: pd.DataFrame, experiments: list[str], path):
+    """Overall % MAE change vs the matching G0, naive single-stage vs gated residual fusion."""
+    ov = boot[boot["slice"] == "overall"].set_index("experiment")
+    names = [e for e in experiments if e in ov.index and f"naive_{e}" in ov.index]
+    gated = ov.loc[names, "delta_pct"].to_numpy()
+    naive = ov.loc[[f"naive_{e}" for e in names], "delta_pct"].to_numpy()
+    fig, ax = plt.subplots(figsize=(6.2, 0.45 * len(names) + 1.0))
+    y = np.arange(len(names))[::-1]
+    ax.axvline(0, color=TEXT2, lw=1)
+    ax.hlines(y, np.minimum(gated, naive), np.maximum(gated, naive), color=GRID, lw=2)
+    ax.plot(naive, y, "o", ms=8, color=SERIES[1], mec=SURFACE, mew=2, label="naive single-stage model")
+    ax.plot(gated, y, "o", ms=8, color=SERIES[0], mec=SURFACE, mew=2, label="gated residual fusion")
+    for yi, g, n in zip(y, gated, naive):
+        ax.text(max(g, n) + 0.3, yi, f"{n:+.1f}% → {g:+.1f}%", va="center", color=TEXT, fontsize=8)
+    ax.set_yticks(y, names)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("overall MAE change vs G0 of the same design (%), test period; left of 0 = better")
+    ax.set_title("Naive fusion degrades the forecast; the gated design does not")
+    ax.legend(loc="lower right", fontsize=8)
+    ax.set_xlim(right=ax.get_xlim()[1] + 2.5)
+    return _save(fig, path)
