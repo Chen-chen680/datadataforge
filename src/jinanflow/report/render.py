@@ -109,7 +109,7 @@ def zone_map(cells_geo, values: pd.Series, path, title: str, label: str, divergi
     cb.outline.set_visible(False)
     ax.set_axis_off()
     ax.set_title(title)
-    ax.text(0.0, -0.02, "Gray: not an evaluation zone (train-period mean < 1 pickup/h)", transform=ax.transAxes,
+    ax.text(0.0, -0.02, "Gray: not an evaluation cell (train-period mean < 1 pickup/h)", transform=ax.transAxes,
             color=TEXT2, fontsize=7.5)
     return _save(fig, path)
 
@@ -140,7 +140,7 @@ def case_traces(traces: dict[str, pd.DataFrame], path, tz: str):
         ax.plot(hours, t["pred_ALL"], color=SERIES[1], lw=2, label="ALL (fused)")
         ax.set_title(title, fontsize=9)
         if j == 0:
-            ax.set_ylabel("pickups / h (evaluation zones)")
+            ax.set_ylabel("pickups / h (evaluation cells)")
         axr.bar(hours, t["slice_obs_precip_mm"], color=SERIES[0], width=0.8)
         axr.set_ylim(0, max(1.0, float(t["slice_obs_precip_mm"].max()) * 1.15))
         axr.set_ylabel("rain mm/h" if j == 0 else "")
@@ -152,7 +152,7 @@ def case_traces(traces: dict[str, pd.DataFrame], path, tz: str):
 
 
 def demand_profiles(df: pd.DataFrame, path, tz: str, rain_mm: float):
-    """Mean pickups per zone-hour by local hour: weekday vs weekend, and dry vs rain (weekdays)."""
+    """Mean pickups per cell-hour by local hour: weekday vs weekend, and dry vs rain (weekdays)."""
     local = df["hour_start"].dt.tz_convert(tz)
     d = df.assign(hour=local.dt.hour, weekend=local.dt.day_of_week >= 5)
     fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.0), sharey=True)
@@ -174,7 +174,7 @@ def demand_profiles(df: pd.DataFrame, path, tz: str, rain_mm: float):
         ax.set_xlabel("local hour")
         ax.set_xticks([0, 6, 12, 18, 23])
         ax.set_xlim(0, 26)
-    axes[0].set_ylabel("mean pickups per zone-hour")
+    axes[0].set_ylabel("mean pickups per cell-hour")
     fig.tight_layout()
     return _save(fig, path)
 
@@ -189,7 +189,7 @@ def coverage_heatmap(cov: pd.DataFrame, path):
     cb = fig.colorbar(im, ax=ax, fraction=0.03, pad=0.01)
     cb.set_label("non-missing share", color=TEXT2)
     cb.outline.set_visible(False)
-    ax.set_title("Daily coverage per fused field (zone-hours with a value)")
+    ax.set_title("Daily coverage per fused field (cell-hours with a value)")
     return _save(fig, path)
 
 

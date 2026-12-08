@@ -21,7 +21,7 @@ SLICE_LABELS = {
     "overall": "overall", "weekday_peak": "weekday peak", "weekday_offpeak": "weekday off-peak",
     "weekend": "weekend", "night": "night 0-5h", "holiday": "holiday", "rain": "rain >=0.1mm",
     "heavy_rain": "heavy rain >=2.5mm", "dry": "dry", "pollution": "pollution",
-    "high_activity_cells": "top-10% zones", "low_activity_cells": "bottom-50% zones",
+    "high_activity_cells": "top-10% cells", "low_activity_cells": "bottom-50% cells",
 }
 MAIN = ["G0+W", "G0+G", "G0+W+G", "G0+A", "G0+H", "ALL"]
 
@@ -71,13 +71,13 @@ def run(ctx: RunContext) -> None:
     panel_path = Path(ctx.from_panel) if ctx.from_panel else cfg.path_for("processed") / "panel.parquet"
     cells_file = cfg.path_for("processed") / "cells.geojson"
     if not cells_file.exists():
-        cells_file = next(iter(sorted(panel_path.parent.glob("*cells*.geojson"))), rel / f"nyc_taxi_zones_cells_v{PANEL_VERSION}.geojson")
+        cells_file = next(iter(sorted(panel_path.parent.glob("*cells*.geojson"))), rel / f"jinan_ridehailing_cells_v{PANEL_VERSION}.geojson")
     cells_geo = gpd.read_file(cells_file)
     gains = pd.read_csv(tables / "cell_gains_ALL_vs_G0.csv").set_index("cell_id")
     render.zone_map(cells_geo, gains["delta_pct"], figs / "fig_map_gain.png",
-                    "Per-zone MAE change, ALL vs G0 (test period)", "MAE change (%), blue = better")
+                    "Per-cell MAE change, ALL vs G0 (test period)", "MAE change (%), blue = better")
     render.zone_map(cells_geo, gains["mae_base"], figs / "fig_map_mae_g0.png",
-                    "Per-zone MAE of the G0 baseline (test period)", "MAE (pickups/h)", diverging=False)
+                    "Per-cell MAE of the G0 baseline (test period)", "MAE (pickups/h)", diverging=False)
     cases = pd.read_csv(tables / "cases_days.csv")
     traces = {}
     for _, r in cases.groupby("case").head(1).iterrows():
@@ -106,14 +106,14 @@ def run(ctx: RunContext) -> None:
     text = f"""# Generated results (do not edit by hand)
 
 Config hash `{cfg.hash}`, git `{ctx.git_sha}`. Frozen LightGBM objective: **{summary['objective']}**.
-Test period {cfg['split']['test'][0]} .. {cfg['split']['test'][1]} (local), {summary['test_rows']:,} zone-hours,
-{summary['eval_cells']} evaluation zones. Slice sizes (zone-hours): {", ".join(f"{SLICE_LABELS.get(k, k)} {int(v):,}" for k, v in sizes.items())}.
+Test period {cfg['split']['test'][0]} .. {cfg['split']['test'][1]} (local), {summary['test_rows']:,} cell-hours,
+{summary['eval_cells']} evaluation cells. Slice sizes (cell-hours): {", ".join(f"{SLICE_LABELS.get(k, k)} {int(v):,}" for k, v in sizes.items())}.
 
 ## Table 1. Overall metrics on the test period
 
 {_md(t_over.reset_index(drop=True), "{:.4f}")}
 
-## Table 2. MAE by condition (pickups per zone-hour)
+## Table 2. MAE by condition (pickups per cell-hour)
 
 {_md(t1, "{:.3f}")}
 
@@ -133,7 +133,7 @@ Test period {cfg['split']['test'][0]} .. {cfg['split']['test'][1]} (local), {sum
 
 {_md(shap.reset_index().rename(columns={"index": "group"}), "{:.4f}")}
 
-## Table 7. Spatial scale: zone forecasts summed to borough / city (MAE, % vs G0)
+## Table 7. Spatial scale: cell forecasts summed to district (区县) / city (MAE, % vs G0)
 
 {_md(pd.read_csv(tables / "scale_sensitivity.csv"), "{:.3f}")}
 

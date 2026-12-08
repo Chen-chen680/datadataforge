@@ -138,12 +138,12 @@ def run(ctx: RunContext) -> None:
                          for sl, m in masks.items() if m.sum()}).T
     resp.to_csv(tables / "demand_by_condition.csv")
 
-    # 6) spatial scale: zone forecasts summed to borough and city
+    # 6) spatial scale: cell forecasts summed to district (区县) and city
     from jinanflow.evaluation.scale import aggregate_mae
 
     cells_tab = cfg.path_for("processed") / "cells.parquet"
     if cells_tab.exists():
-        borough = pd.read_parquet(cells_tab, columns=["cell_id", "group"]).set_index("cell_id")["group"]
+        district = pd.read_parquet(cells_tab, columns=["cell_id", "group"]).set_index("cell_id")["group"]
     else:  # reviewer path: zone table shipped in the release folder
         import geopandas as gpd
 
@@ -151,9 +151,9 @@ def run(ctx: RunContext) -> None:
         from jinanflow.report.datadoc import release_dir
 
         geo = next(release_dir(cfg, PANEL_VERSION).glob("*cells*.geojson"))
-        borough = gpd.read_file(geo)[["cell_id", "group"]].set_index("cell_id")["group"]
+        district = gpd.read_file(geo)[["cell_id", "group"]].set_index("cell_id")["group"]
     scale_models = [m for m in ("G0", "G0+W", "G0+G", "G0+W+G", "ALL", "R1_oracle_weather") if f"pred_{m}" in test]
-    aggregate_mae(test, borough, scale_models).to_csv(tables / "scale_sensitivity.csv", index=False)
+    aggregate_mae(test, district, scale_models).to_csv(tables / "scale_sensitivity.csv", index=False)
 
     # 7) descriptive demand response by condition (whole study period, observed values)
     from jinanflow.evaluation.descriptive import demand_response

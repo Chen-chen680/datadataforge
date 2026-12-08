@@ -1,17 +1,16 @@
-"""Spatial-scale sensitivity (T22). TLC publishes pickups only per taxi zone, so the finer H3
-resolutions planned for Jinan are unavailable; instead zone-level forecasts are summed to
-borough and city level and scored there, showing how the fusion gain depends on scale."""
+"""Spatial-scale sensitivity (T22): cell-level forecasts are summed to district (区县, the
+`group` column) and city level and scored there, showing how the fusion gain depends on scale."""
 
 from __future__ import annotations
 
 import pandas as pd
 
 
-def aggregate_mae(test: pd.DataFrame, borough: pd.Series, models: list[str]) -> pd.DataFrame:
+def aggregate_mae(test: pd.DataFrame, district: pd.Series, models: list[str]) -> pd.DataFrame:
     cols = ["y", *[f"pred_{m}" for m in models]]
     levels = {
-        "zone": test,
-        "borough": test.assign(unit=test["cell_id"].map(borough)).groupby(["unit", "hour_utc"])[cols].sum().reset_index(),
+        "cell": test,
+        "district": test.assign(unit=test["cell_id"].map(district)).groupby(["unit", "hour_utc"])[cols].sum().reset_index(),
         "city": test.groupby("hour_utc")[cols].sum().reset_index(),
     }
     rows = []
