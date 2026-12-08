@@ -51,6 +51,10 @@ class OrdersError(RuntimeError):
     pass
 
 
+class AuthError(OrdersError):
+    pass
+
+
 def credentials() -> tuple[str, str]:
     try:
         from dotenv import load_dotenv
@@ -78,10 +82,17 @@ def get_page(page: int, size: int, cid: str, secret: str, session: requests.Sess
                 timeout=(30, 120),
             )
             resp.raise_for_status()
+            resp.encoding = "utf-8"
             body = resp.json()
+            if str(body.get("code")) == "300":  # gateway auth: retrying will not help
+                raise AuthError(f"page {page}: {body.get('msg')} (code 300). 请求者标识不存在 = wrong JN_CLIENT_ID; "
+                                "权限认证失败 = signature/secret wrong or this token is not yet authorised for the API "
+                                "(用户中心 -> 我的申请: 网约车交易订单信息分页查询服务 must be 已通过 and bound to this token)")
             if str(body.get("code")) not in ("200", "0") or body.get("data") is None:
                 raise OrdersError(f"page {page}: {str(body)[:300]}")
             return body
+        except AuthError:
+            raise
         except (requests.RequestException, ValueError, OrdersError):
             if attempt == retries:
                 raise
