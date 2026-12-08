@@ -142,6 +142,7 @@ def case_traces(traces: dict[str, pd.DataFrame], path, tz: str):
         if j == 0:
             ax.set_ylabel("pickups / h (evaluation zones)")
         axr.bar(hours, t["slice_obs_precip_mm"], color=SERIES[0], width=0.8)
+        axr.set_ylim(0, max(1.0, float(t["slice_obs_precip_mm"].max()) * 1.15))
         axr.set_ylabel("rain mm/h" if j == 0 else "")
         axr.set_xlabel("local hour")
         axr.set_xticks([0, 6, 12, 18, 23])

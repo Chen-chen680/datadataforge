@@ -114,10 +114,11 @@ def external_features(panel: pd.DataFrame, cfg: Config) -> pd.DataFrame:
     # wfc: forecast valid at h (issued >= 24 h before h)
     for c in WFC_COLS:
         f[f"wfc__{c.removeprefix('fc_')}"] = panel[c]
-    f["wfc__precip_3h_sum"] = (
-        panel.groupby("cell_id", sort=False)["fc_precip_mm"]
-        .rolling(3, min_periods=1).sum().reset_index(level=0, drop=True)
-    )  # h-2..h, all forecasts known a day ahead
+    # centred window h-1..h+1 absorbs forecast timing errors; every value in it was issued
+    # >= 24 h before its own valid hour, so all of it is known at decision time h
+    fc = panel.groupby("cell_id", sort=False)["fc_precip_mm"]
+    f["wfc__precip_3h_sum"] = fc.shift(1).fillna(0) + panel["fc_precip_mm"] + fc.shift(-1).fillna(0)
+    f["wfc__precip_next_h"] = fc.shift(-1)
     f["wfc__is_rain"] = (panel["fc_precip_mm"] >= cfg["evaluation"]["rain_mm"]).astype("int8")
     # wobs: station observations at h-lag
     lag = av["wobs"]

@@ -57,7 +57,7 @@ def run(ctx: RunContext) -> None:
                          **all_metrics(test.loc[m, "y"].to_numpy(), test.loc[m, col].to_numpy())})
     metrics = pd.DataFrame(rows)
     metrics.to_csv(tables / "metrics_by_slice.csv", index=False)
-    mae = metrics.pivot(index="model", columns="slice", values="mae")
+    mae = metrics.pivot(index="model", columns="slice", values="MAE")
     order = ["persistence", "seasonal_naive", "calendar_mean", *exps.keys()]
     mae = mae.reindex([m for m in order if m in mae.index])[[s for s in masks if s in mae.columns]]
     mae.to_csv(tables / "mae_by_slice.csv")

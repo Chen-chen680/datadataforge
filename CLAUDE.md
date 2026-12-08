@@ -6,7 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 DataForge team entry for the 数智竞技·开发者挑战赛 track **跨域数据集融合（城市治理行业）**. Working name: **JinanFlow**. The goal is to fuse Jinan taxi and ride-hailing trip data with weather, air-quality and geographic-facility data into a grid × hour panel, predict next-hour pickup demand per cell, and measure each external source's contribution by ablating it against a baseline that uses only trip history.
 
-Development window: **2026-12-07 18:00 → 2026-12-10 17:59** (Asia/Shanghai).
+Development window: **2026-12-07 18:00 → 2026-12-10 17:59** (Asia/Shanghai). The dev machine's clock is Pacific Time (Beijing = machine time + 16 h).
+
+**Gate 1 outcome (PLAN.md §0): the main study runs on NYC, not Jinan.** Jinan's only open trip source covers ~36 usable hours, so the main study uses NYC TLC taxi zones × hours. The other sources are Open-Meteo Previous Runs (`wfc`), IEM ASOS (`wobs`), EPA AirNow (`aq`), OSM `new-york-250101` (`geo`) and US federal holidays (`hol`). Jinan is a data-audit pilot chapter. `configs/default.yaml` (`study.city: nyc`) drives the clean, align, ingest and report stages.
 
 Reference documents in the repo root:
 - `PLAN.md` is the current execution plan: data-source tiers and catalog IDs, design, schedule with go/no-go gates, and the deliverables checklist. Where it differs from `项目预案.md`, `PLAN.md` wins. Note that every Jinan trip dataset with pickup locations is 有条件开放 except 出租车定位巡航历史数据GPS.
@@ -45,6 +47,17 @@ python -m jinanflow.provenance verify
   - Every experiment includes g0.
   - `ref_*` groups (data not available at forecast time) appear only in the `reference` section.
 - **Provenance.** `provenance/sources.yaml` is hand-maintained per-source metadata. `provenance/files.yaml` is written by `provenance register`; don't edit it by hand.
+- **Time conventions.**
+  - Panel keys are `cell_id` + `hour_utc`, built on a UTC index so DST is safe. `hour_start` is the local label.
+  - Hours are labelled by their start, [h, h+1).
+  - Open-Meteo accumulated variables are labelled at the hour's end and are shifted by −1 h on load.
+- **Availability lags.** These live in `availability_lag_h`: AQ 2 h (AirNow posts an hour's value after it closes), station weather 1 h. Day-ahead forecasts may be read up to h+1. `tests/test_features.py` enforces all of this with perturbation tests.
+- **Deliverables layout.**
+  - `release/v1.0/`: fused panel + zone table + MANIFEST. Committed, ODbL.
+  - `docs/数据说明.md`, `docs/技术报告.md`, `docs/分析报告.md`: Chinese reports.
+  - `reports/`: generated tables, figures and `results.md`.
+  - `docs/generated/`: field dictionary and provenance appendix.
+- **Windows quirk.** libosmium can't open non-ASCII paths (the repo lives under `组内项目`). `clean/nyc._ascii_path` works around it.
 
 ## Competition rules (breaking them invalidates results)
 

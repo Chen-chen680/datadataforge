@@ -69,6 +69,11 @@ def run(ctx: RunContext) -> None:
         "lagged_temp_corr_best_shift_h": int(
             max(range(-3, 4), key=lambda s: city["fc_temp_c"].corr(city["obs_temp_c"].shift(s)))
         ),
+        # after shifting accumulated Open-Meteo values to hour-start labels the reanalysis should
+        # agree best with station rain at shift 0 (positive k = reanalysis k hours earlier)
+        "oracle_vs_obs_precip_corr_by_shift": {
+            k: round(float(city["obs_precip_mm"].corr(city["oracle_precip_mm"].shift(k))), 3) for k in range(-2, 3)
+        },
     }
     checks.missing_hours(panel).to_csv(tables / "qc_source_missing_hours.csv", index=False)
     checks.abnormal_hours(panel).to_csv(tables / "qc_abnormal_hours.csv", index=False)

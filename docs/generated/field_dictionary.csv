@@ -1,0 +1,47 @@
+﻿字段,类型,单位,含义,来源,缺失规则,缺失率(研究期)
+cell_id,int64,-,TLC 出租车分区编号（LocationID，1–263），空间单元主键,nyc_taxi_zones,不缺失,0.00%
+hour_utc,"datetime64[ns, UTC]",UTC 时刻,小时起点（UTC，tz-aware），时间主键之一,derived,不缺失,0.00%
+pickups,float64,次/小时,该分区该小时上客量（yellow+green），预测目标,nyc_tlc_trips,数据源缺失小时为 NaN（不填 0）；真实 0 记为 0,0.00%
+yellow,float64,次/小时,黄色出租车上客量,nyc_tlc_trips,同 pickups,0.00%
+green,float64,次/小时,绿色出租车上客量,nyc_tlc_trips,同 pickups,0.00%
+pickups_status,str,枚举,observed / source_missing：全市小时总量低于同一当地周内小时中位数 30% 判为数据源缺失,derived,不缺失,0.00%
+fc_precip_mm,float64,mm/h,"前一日起报的降水预报（precipitation_previous_day1），最近格点；为 [h, h+1) 累计量（Open-Meteo 以小时末标记，已前移 1 小时对齐）",openmeteo_previous_runs,接口缺测为 NaN，不插补,0.00%
+fc_temp_c,float64,°C,前一日起报的 2 m 气温预报,openmeteo_previous_runs,同上,0.00%
+fc_apparent_temp_c,float64,°C,前一日起报的体感温度预报,openmeteo_previous_runs,同上,0.00%
+fc_rh,int64,%,前一日起报的相对湿度预报,openmeteo_previous_runs,同上,0.00%
+fc_wind_ms,float64,m/s,前一日起报的 10 m 风速预报,openmeteo_previous_runs,同上,0.00%
+oracle_precip_mm,float64,mm/h,"ERA5 再分析降水（仅参考实验 R1，预测时不可得）；同样前移 1 小时为 [h, h+1) 累计",openmeteo_historical_weather,同上,0.00%
+oracle_temp_c,float64,°C,ERA5 再分析气温（仅参考实验）,openmeteo_historical_weather,同上,0.00%
+oracle_apparent_temp_c,float64,°C,ERA5 再分析体感温度（仅参考实验）,openmeteo_historical_weather,同上,0.00%
+oracle_rh,int64,%,ERA5 再分析相对湿度（仅参考实验）,openmeteo_historical_weather,同上,0.00%
+oracle_wind_ms,float64,m/s,ERA5 再分析 10 m 风速（仅参考实验）,openmeteo_historical_weather,同上,0.00%
+obs_temp_c,float64,°C,KNYC/KLGA/KJFK 例行 METAR 气温，反距离加权到分区质心,iem_asos_nyc,该小时无站点报告则 NaN，obs_missing=True,0.14%
+obs_n_stations,int16,个,该小时参与加权且有报告的气象站数,derived,不缺失,0.00%
+obs_rh,float64,%,站点相对湿度（IDW）,iem_asos_nyc,同上,0.14%
+obs_wind_ms,float64,m/s,站点风速（节→m/s，IDW）,iem_asos_nyc,同上,0.14%
+obs_pressure_hpa,float64,hPa,海平面气压（IDW；KNYC 不报，由 LGA/JFK 加权）,iem_asos_nyc,同上,0.14%
+obs_precip_mm,float64,mm/h,过去 1 小时降水（p01i，英寸→mm，微量记 0，IDW）；也作为雨天评估切片标签,iem_asos_nyc,同上,0.14%
+obs_missing,bool,bool,任一气象变量无可用站点,derived,不缺失,0.00%
+aq_pm25,float64,µg/m³,AirNow 小时 PM2.5，25 km 内最近 4 站 IDW,airnow_hourly,该小时无站点报告则 NaN，aq_missing=True,0.01%
+aq_n_stations,int16,个,该小时参与加权且报告 PM2.5 的监测站数,derived,不缺失,0.00%
+aq_o3,float64,ppb,AirNow 小时臭氧（IDW）,airnow_hourly,同上,0.16%
+aq_no2,float64,ppb,AirNow 小时 NO2（IDW）,airnow_hourly,同上,6.34%
+aq_missing,bool,bool,任一污染物无可用站点,derived,不缺失,0.00%
+cell_name,str,-,分区名称,nyc_taxi_zones,不缺失,0.00%
+group,str,-,所属行政区（borough）,nyc_taxi_zones,不缺失,0.00%
+n_transport,int64,个,交通设施数（公交站、停车场、车站等，OSM 2025-01-01 快照）,osm_newyork_20250101,无设施记 0,0.00%
+n_commercial,int64,个,商业设施数（shop=*、银行）,osm_newyork_20250101,无设施记 0,0.00%
+n_food,int64,个,餐饮设施数,osm_newyork_20250101,无设施记 0,0.00%
+n_residential,int64,个,居住类要素数,osm_newyork_20250101,无设施记 0,0.00%
+n_education,int64,个,教育设施数,osm_newyork_20250101,无设施记 0,0.00%
+n_medical,int64,个,医疗设施数,osm_newyork_20250101,无设施记 0,0.00%
+n_office,int64,个,办公要素数,osm_newyork_20250101,无设施记 0,0.00%
+n_leisure_scenic,int64,个,休闲/旅游设施数,osm_newyork_20250101,无设施记 0,0.00%
+n_public_service,int64,个,公共服务设施数,osm_newyork_20250101,无设施记 0,0.00%
+n_subway_stations,int64,个,地铁站数（station=subway）,osm_newyork_20250101,无设施记 0,0.00%
+area_km2,float64,km²,分区面积（UTM 18N 计算）,nyc_taxi_zones,不缺失,0.00%
+dist_center_km,float64,km,分区质心到时报广场的球面距离,derived,不缺失,0.00%
+hour_start,"datetime64[ns, America/New_York]",America/New_York 时刻,小时起点的当地时间（含夏令时，tz-aware）,derived,不缺失,0.00%
+local_date,object,date,当地日期,derived,不缺失,0.00%
+is_holiday,bool,bool,当地日期是否为美国联邦假日,us_federal_holidays_2025,不缺失,0.00%
+in_period,bool,bool,是否属于研究期（False 为 8 天特征预热期，不参与训练/评估）,derived,不缺失,0.00%

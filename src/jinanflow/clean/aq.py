@@ -41,13 +41,15 @@ VALID_RANGE = {
 }
 
 
+TIME_FORMATS = ("%Y-%m-%d %H:%M:%S", "%Y/%m/%d %H:%M:%S")
+
+
 def _parse_time(arr: pa.Array) -> pa.Array:
-    out = pc.strptime(arr, format="%Y-%m-%d %H:%M:%S", unit="s", error_is_null=True)
-    if pc.all(pc.is_null(out)).as_py() and len(arr):
-        # some exports carry fractional seconds ("2025-06-24 19:09:14.0")
-        trimmed = pc.utf8_slice_codeunits(arr, 0, 19)
-        out = pc.strptime(trimmed, format="%Y-%m-%d %H:%M:%S", unit="s", error_is_null=True)
-    return out
+    """Both published layouts: '2025-06-24 19:09:14[.0]' and '2021/01/01 00:00:00.000000000'.
+    Fractional seconds are dropped by slicing to 19 characters."""
+    trimmed = pc.utf8_slice_codeunits(arr, 0, 19)
+    attempts = [pc.strptime(trimmed, format=f, unit="s", error_is_null=True) for f in TIME_FORMATS]
+    return pc.coalesce(*attempts)
 
 
 def extract_archive(archive: Path, out_path: Path, seven_zip: str | None = None) -> dict:

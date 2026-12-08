@@ -8,7 +8,9 @@ import pandas as pd
 
 
 def grouped_shap(model_path, X: pd.DataFrame, sample: int = 20000, seed: int = 0) -> pd.DataFrame:
-    booster = lgb.Booster(model_file=str(model_path))
+    from pathlib import Path
+
+    booster = lgb.Booster(model_str=Path(model_path).read_text(encoding="utf-8"))
     cols = booster.feature_name()
     Xs = X[cols]
     if len(Xs) > sample:

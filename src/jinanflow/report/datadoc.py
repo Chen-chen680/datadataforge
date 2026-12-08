@@ -43,15 +43,35 @@ def source_table(cfg: Config) -> tuple[pd.DataFrame, pd.DataFrame]:
     return src, fl
 
 
+def release_dir(cfg: Config, version: str):
+    return cfg.root / "release" / f"v{version}"
+
+
 def release_dataset(cfg: Config, panel: pd.DataFrame, version: str) -> dict:
-    """Write the deliverable copy (study period only) and return its manifest."""
-    out = cfg.path_for("processed") / f"nyc_taxi_fused_panel_v{version}.parquet"
-    rel = panel[panel["in_period"]].drop(columns=["in_period"]).reset_index(drop=True)
-    rel.to_parquet(out, index=False, compression="zstd")
-    return {
-        "file": out.name, "version": version, "rows": len(rel), "columns": rel.shape[1],
-        "cells": int(rel["cell_id"].nunique()), "hours": int(rel["hour_utc"].nunique()),
-        "time_range_local": [str(rel["hour_start"].min()), str(rel["hour_start"].max())],
-        "time_range_utc": [str(rel["hour_utc"].min()), str(rel["hour_utc"].max())],
+    """Write the deliverable: the panel (study period + flagged 8-day feature warm-up, whose
+    pickups are source_missing) and the zone table with neighbour lists, so that
+    `--from-panel` reproduces every feature and metric without raw data."""
+    import geopandas as gpd
+
+    out_dir = release_dir(cfg, version)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / f"nyc_taxi_fused_panel_v{version}.parquet"
+    panel.reset_index(drop=True).to_parquet(out, index=False, compression="zstd")
+    cells = gpd.read_file(cfg.path_for("processed") / "cells.geojson")
+    cells_out = out_dir / f"nyc_taxi_zones_cells_v{version}.geojson"
+    cells.to_file(cells_out, driver="GeoJSON")
+    study = panel[panel["in_period"]]
+    manifest = {
+        "file": out.name, "version": version, "license": "ODbL 1.0 (see docs/数据说明.md §3)",
+        "rows_study_period": len(study), "rows_total_including_warmup": len(panel), "columns": panel.shape[1],
+        "cells": int(study["cell_id"].nunique()), "hours_study_period": int(study["hour_utc"].nunique()),
+        "time_range_local": [str(study["hour_start"].min()), str(study["hour_start"].max())],
+        "time_range_utc": [str(study["hour_utc"].min()), str(study["hour_utc"].max())],
+        "warmup_utc": [str(panel["hour_utc"].min()), str(study["hour_utc"].min())],
         "sha256": sha256_file(out), "bytes": out.stat().st_size,
+        "cells_file": cells_out.name, "cells_sha256": sha256_file(cells_out),
     }
+    import json
+
+    (out_dir / "MANIFEST.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+    return manifest

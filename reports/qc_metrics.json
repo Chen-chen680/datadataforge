@@ -1,6 +1,6 @@
 {
-  "config_hash": "c9718a96f431",
-  "git_sha": "41dc446",
+  "config_hash": "4edcb6a22eb2",
+  "git_sha": "0784eab",
   "integrity": {
     "rows": 820297,
     "cells": 263,
@@ -64,9 +64,16 @@
   },
   "alignment": {
     "corr_fc_obs_temp": 0.969,
-    "corr_fc_obs_precip": 0.324,
-    "corr_oracle_obs_precip": 0.532,
-    "lagged_temp_corr_best_shift_h": 0
+    "corr_fc_obs_precip": 0.245,
+    "corr_oracle_obs_precip": 0.595,
+    "lagged_temp_corr_best_shift_h": 0,
+    "oracle_vs_obs_precip_corr_by_shift": {
+      "-2": 0.328,
+      "-1": 0.487,
+      "0": 0.595,
+      "1": 0.532,
+      "2": 0.427
+    }
   },
   "abnormal_hours": 29
 }

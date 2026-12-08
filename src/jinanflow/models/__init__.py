@@ -101,7 +101,8 @@ def run(ctx: RunContext) -> None:
                                     "val_mae": val_mae}
         print(f"[train] {name:<28} {len(cols):>3} features  val MAE {val_mae:.4f}  {r.seconds:.0f}s", flush=True)
         if name in ("G0", "ALL"):
-            r.models[0].save_model(str(out / f"model_{name}.txt"))
+            # via Python I/O: LightGBM's C++ file API cannot open non-ASCII Windows paths
+            (out / f"model_{name}.txt").write_text(r.models[0].model_to_string(), encoding="utf-8")
     preds.to_parquet(out / "predictions.parquet", index=False)
 
     # 3) source-outage test: ALL model, one external group blanked in val+test at a time

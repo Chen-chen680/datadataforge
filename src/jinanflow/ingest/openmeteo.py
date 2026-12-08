@@ -21,6 +21,7 @@ from jinanflow.ingest.http import download, session
 from jinanflow.provenance import register
 
 PREVIOUS_RUNS_URL = "https://previous-runs-api.open-meteo.com/v1/forecast"
+ACCUMULATED = ("precipitation", "rain", "snowfall", "showers")
 ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
 VARIANTS = {
     "fc_d1": ("openmeteo_previous_runs", PREVIOUS_RUNS_URL, "_previous_day1"),
@@ -78,4 +79,11 @@ def load(path: Path, cfg: Config, variant: str) -> pd.DataFrame:
             df[var] = pd.to_numeric(pd.Series(hourly.get(f"{var}{suffix}")), errors="coerce")
         df["point_id"], df["lon"], df["lat"] = pt.point_id, pt.lon, pt.lat
         frames.append(df)
-    return pd.concat(frames, ignore_index=True)
+    out = pd.concat(frames, ignore_index=True).sort_values(["point_id", "hour_utc"])
+    # Open-Meteo labels accumulated variables (precipitation) at the END of the hour they cover;
+    # the panel labels hours by their start. Shift so `hour_utc` = h holds the total of [h, h+1).
+    # Day-ahead forecasts stay available: the value for [h, h+1) was issued >= 24 h before h+1.
+    for var in ACCUMULATED:
+        if var in out:
+            out[var] = out.groupby("point_id")[var].shift(-1)
+    return out.reset_index(drop=True)

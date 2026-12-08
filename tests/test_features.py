@@ -61,7 +61,9 @@ def test_no_leakage_from_the_target_hour_or_later(cfg):
     t0 = panel["hour_utc"].sort_values().unique()[24 * 9]
     perturbed = panel.copy()
     later_obs = perturbed["hour_utc"] >= t0          # observations at or after the target hour
-    later_fc = perturbed["hour_utc"] > t0            # forecasts valid after the target hour
+    # a previous_day1 forecast valid at v was issued <= v - 24 h, so at decision time t0 the
+    # forecasts valid up to t0 + 24 h are known; anything valid later must not be used
+    later_fc = perturbed["hour_utc"] > t0 + pd.Timedelta(hours=24)
     perturbed.loc[later_obs, "pickups"] += 1000
     perturbed.loc[later_obs, WOBS_COLS + AQ_COLS] += 1000
     perturbed.loc[later_fc, WFC_COLS] += 1000
@@ -70,6 +72,19 @@ def test_no_leakage_from_the_target_hour_or_later(cfg):
     rows = base["hour_utc"] == t0
     cols = _model_columns(base)
     pd.testing.assert_frame_equal(base.loc[rows, cols], after.loc[rows, cols])
+
+
+def test_forecast_features_stay_within_the_issued_horizon(cfg):
+    """wfc features at t0 may read forecasts valid after t0 (issued a day ahead) but only within 24 h."""
+    panel = synthetic_panel(cfg)
+    base = build_features(panel, cfg)
+    t0 = panel["hour_utc"].sort_values().unique()[24 * 9]
+    perturbed = panel.copy()
+    perturbed.loc[perturbed["hour_utc"] > t0, WFC_COLS] += 1000
+    after = build_features(perturbed, cfg)
+    rows = base["hour_utc"] == t0
+    changed = [c for c in base.columns if c.startswith("wfc__") and not base.loc[rows, c].equals(after.loc[rows, c])]
+    assert set(changed) <= {"wfc__precip_3h_sum", "wfc__precip_next_h"}  # the only look-forward reads (h+1)
 
 
 def test_reference_columns_do_leak_and_are_prefixed(cfg):

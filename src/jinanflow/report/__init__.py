@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pandas as pd
 
@@ -62,7 +63,15 @@ def run(ctx: RunContext) -> None:
     shap = pd.read_csv(tables / "shap_groups_ALL.csv", index_col=0)
     render.group_bars(shap["share"], figs / "fig_shap_groups.png", "Share of mean |SHAP| by source group (ALL model)",
                       "share of total attribution")
-    cells_geo = gpd.read_file(cfg.path_for("processed") / "cells.geojson")
+    from jinanflow.fuse import PANEL_VERSION
+    from jinanflow.report.datadoc import release_dir
+
+    rel = release_dir(cfg, PANEL_VERSION)
+    panel_path = Path(ctx.from_panel) if ctx.from_panel else cfg.path_for("processed") / "panel.parquet"
+    cells_file = cfg.path_for("processed") / "cells.geojson"
+    if not cells_file.exists():
+        cells_file = next(iter(sorted(panel_path.parent.glob("*cells*.geojson"))), rel / f"nyc_taxi_zones_cells_v{PANEL_VERSION}.geojson")
+    cells_geo = gpd.read_file(cells_file)
     gains = pd.read_csv(tables / "cell_gains_ALL_vs_G0.csv").set_index("cell_id")
     render.zone_map(cells_geo, gains["delta_pct"], figs / "fig_map_gain.png",
                     "Per-zone MAE change, ALL vs G0 (test period)", "MAE change (%), blue = better")
@@ -92,7 +101,7 @@ def run(ctx: RunContext) -> None:
     rolling = pd.read_csv(tables / "rolling_origin_mae.csv")
     outage = pd.read_csv(tables / "outage_mae.csv")
     metrics = pd.read_csv(tables / "metrics_by_slice.csv")
-    t_over = metrics[metrics["slice"] == "overall"][["model", "section", "mae", "rmse", "wape", "smape_positive", "n"]]
+    t_over = metrics[metrics["slice"] == "overall"][["model", "section", "MAE", "RMSE", "WAPE", "sMAPE+", "n"]]
     text = f"""# Generated results (do not edit by hand)
 
 Config hash `{cfg.hash}`, git `{ctx.git_sha}`. Frozen LightGBM objective: **{summary['objective']}**.
@@ -134,8 +143,8 @@ Test period {cfg['split']['test'][0]} .. {cfg['split']['test'][1]} (local), {sum
     # generated appendix of the data description: field dictionary, sources, files, release manifest
     from jinanflow.report.datadoc import field_dictionary, source_table
 
-    panel = pd.read_parquet(cfg.path_for("processed") / "panel.parquet")
-    meta = json.loads((cfg.path_for("processed") / "panel_meta.json").read_text(encoding="utf-8"))
+    panel = pd.read_parquet(panel_path)
+    meta = {"release": json.loads((rel / "MANIFEST.json").read_text(encoding="utf-8"))}
     fd = field_dictionary(cfg, panel)
     src, files = source_table(cfg)
     gen = cfg.root / "docs" / "generated"

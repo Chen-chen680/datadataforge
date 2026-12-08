@@ -22,17 +22,28 @@ def features_path(cfg) -> Path:
     return cfg.path_for("features") / "features.parquet"
 
 
+def load_neighbours(cfg, panel_path: Path) -> dict[int, list[int]]:
+    """Zone adjacency: from data/processed, or from the release folder next to --from-panel."""
+    processed = cfg.path_for("processed") / "cells.parquet"
+    if processed.exists():
+        cells = pd.read_parquet(processed, columns=["cell_id", "neighbors"])
+    else:
+        found = sorted(panel_path.parent.glob("*cells*.geojson"))
+        if not found:
+            raise FileNotFoundError(f"no zone table (cells) next to {panel_path}")
+        import geopandas as gpd
+
+        cells = gpd.read_file(found[0])[["cell_id", "neighbors"]]
+    return {int(c): (json.loads(n) if isinstance(n, str) else list(n)) for c, n in zip(cells.cell_id, cells.neighbors)}
+
+
 def run(ctx: RunContext) -> None:
     from jinanflow.features.build import build_features
 
     cfg = ctx.cfg
     panel_path = Path(ctx.from_panel) if ctx.from_panel else cfg.path_for("processed") / "panel.parquet"
     panel = pd.read_parquet(panel_path)
-    cells_path = cfg.path_for("processed") / "cells.parquet"
-    neighbours = None
-    if cells_path.exists():
-        cells = pd.read_parquet(cells_path, columns=["cell_id", "neighbors"])
-        neighbours = {int(c): json.loads(n) for c, n in zip(cells.cell_id, cells.neighbors)}
+    neighbours = load_neighbours(cfg, panel_path)
     feats = build_features(panel, cfg, neighbours)
     out = features_path(cfg)
     out.parent.mkdir(parents=True, exist_ok=True)
