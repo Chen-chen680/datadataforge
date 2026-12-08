@@ -1,10 +1,10 @@
 {
-  "config_hash": "4edcb6a22eb2",
-  "git_sha": "0784eab",
+  "config_hash": "e2892d4cd3d4",
+  "git_sha": "7b122a4",
   "integrity": {
-    "rows": 820297,
+    "rows": 1192705,
     "cells": 263,
-    "hours": 3119
+    "hours": 4535
   },
   "source_missing_hours": 0,
   "dst_days": {
@@ -22,40 +22,40 @@
     "oracle_apparent_temp_c": 0.0,
     "oracle_rh": 0.0,
     "oracle_wind_ms": 0.0,
-    "obs_temp_c": 0.0014,
-    "obs_rh": 0.0014,
-    "obs_wind_ms": 0.0014,
-    "obs_pressure_hpa": 0.0014,
-    "obs_precip_mm": 0.0014,
+    "obs_temp_c": 0.0009,
+    "obs_rh": 0.0009,
+    "obs_wind_ms": 0.0009,
+    "obs_pressure_hpa": 0.0009,
+    "obs_precip_mm": 0.0009,
     "aq_pm25": 0.0001,
-    "aq_o3": 0.0016,
-    "aq_no2": 0.0634
+    "aq_o3": 0.003,
+    "aq_no2": 0.0555
   },
   "station_missing_share": {
-    "obs_missing": 0.0014,
-    "aq_missing": 0.0642,
-    "aq_mean_n_stations": 3.77
+    "obs_missing": 0.0009,
+    "aq_missing": 0.0579,
+    "aq_mean_n_stations": 3.79
   },
   "target": {
-    "observed_rows": 769801,
-    "true_zero_rows": 277590,
-    "true_zero_share": 0.3606,
-    "mean": 22.336,
-    "max": 1000.0
+    "observed_rows": 1142209,
+    "true_zero_rows": 449229,
+    "true_zero_share": 0.3933,
+    "mean": 21.292,
+    "max": 1062.0
   },
   "tlc_cleaning": {
-    "yellow_outside_file_month": 84,
-    "yellow_bad_duration": 5821,
-    "yellow_unknown_zone": 36508,
+    "yellow_outside_file_month": 137,
+    "yellow_bad_duration": 8374,
+    "yellow_unknown_zone": 54664,
     "yellow_dst_nonexistent": 0,
-    "yellow_rows_read": 17030615,
-    "yellow_rows_kept": 16988246,
-    "green_outside_file_month": 49,
-    "green_bad_duration": 2043,
-    "green_unknown_zone": 668,
+    "yellow_rows_read": 24083384,
+    "yellow_rows_kept": 24020281,
+    "green_outside_file_month": 111,
+    "green_bad_duration": 2716,
+    "green_unknown_zone": 945,
     "green_dst_nonexistent": 0,
-    "green_rows_read": 208460,
-    "green_rows_kept": 205701
+    "green_rows_read": 303407,
+    "green_rows_kept": 299637
   },
   "spatial": {
     "cells": 263,
@@ -63,17 +63,17 @@
     "facilities_matched": 56151
   },
   "alignment": {
-    "corr_fc_obs_temp": 0.969,
-    "corr_fc_obs_precip": 0.245,
-    "corr_oracle_obs_precip": 0.595,
+    "corr_fc_obs_temp": 0.982,
+    "corr_fc_obs_precip": 0.294,
+    "corr_oracle_obs_precip": 0.622,
     "lagged_temp_corr_best_shift_h": 0,
     "oracle_vs_obs_precip_corr_by_shift": {
-      "-2": 0.328,
-      "-1": 0.487,
-      "0": 0.595,
-      "1": 0.532,
-      "2": 0.427
+      "-2": 0.344,
+      "-1": 0.502,
+      "0": 0.622,
+      "1": 0.547,
+      "2": 0.431
     }
   },
-  "abnormal_hours": 29
+  "abnormal_hours": 67
 }

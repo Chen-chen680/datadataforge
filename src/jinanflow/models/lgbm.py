@@ -97,3 +97,61 @@ def grouped_contributions(booster: lgb.Booster, X: pd.DataFrame, groups: dict[st
     contrib = booster.predict(X, pred_contrib=True)[:, :-1]  # drop the bias column
     df = pd.DataFrame(np.abs(contrib), columns=X.columns)
     return df.T.groupby(pd.Series(groups)).sum().T.mean().rename("mean_abs_shap").to_frame()
+
+
+# ---------------------------------------------------------------- gated residual fusion
+# A single tree model over zone-hours memorises individual training events through
+# city-level external features (each weather value is shared by all 263 zones of an hour,
+# so `min_data_in_leaf` covers less than one city-hour). Validation showed even oracle
+# weather making it worse. The fused model therefore keeps a frozen trip-history backbone
+# (G0, identical for every experiment) and lets each experiment's columns only add a
+# residual: boosting continues from the backbone's raw scores, with the same parameters and
+# early stopping on validation. A source without transferable signal stops after a few
+# trees and the forecast stays at the backbone.
+
+
+def inverse_link(objective: str):
+    """Raw score -> prediction on the count scale."""
+    if objective == "huber":
+        return lambda raw: np.clip(np.expm1(raw), 0, None)
+    return np.exp  # tweedie / poisson: log link
+
+
+def _target(objective: str, y: pd.Series):
+    return np.log1p(y) if objective == "huber" else y
+
+
+@dataclass
+class Backbone:
+    booster: lgb.Booster
+    raw: dict  # name -> raw scores for the row sets it was asked to score
+    iterations: int
+
+
+def fit_backbone(X_tr, y_tr, X_va, y_va, score_sets: dict, model_cfg: dict, seed: int) -> Backbone:
+    objective = model_cfg["objective"]
+    cats = [c for c in CATEGORICAL if c in X_tr.columns]
+    dtr = lgb.Dataset(X_tr, _target(objective, y_tr), categorical_feature=cats, free_raw_data=False)
+    dva = lgb.Dataset(X_va, _target(objective, y_va), reference=dtr, categorical_feature=cats)
+    booster = lgb.train(
+        lgb_params(model_cfg, seed, objective), dtr, num_boost_round=model_cfg["num_boost_round"],
+        valid_sets=[dva], callbacks=[lgb.early_stopping(model_cfg["early_stopping_rounds"], verbose=False)],
+    )
+    it = booster.best_iteration or booster.current_iteration()
+    raw = {k: booster.predict(X, raw_score=True, num_iteration=it) for k, X in score_sets.items()}
+    return Backbone(booster, raw, int(it))
+
+
+def fit_residual(X_tr, y_tr, init_tr, X_va, y_va, init_va, model_cfg: dict, seed: int) -> lgb.Booster:
+    objective = model_cfg["objective"]
+    cats = [c for c in CATEGORICAL if c in X_tr.columns]
+    dtr = lgb.Dataset(X_tr, _target(objective, y_tr), init_score=init_tr, categorical_feature=cats)
+    dva = lgb.Dataset(X_va, _target(objective, y_va), init_score=init_va, reference=dtr, categorical_feature=cats)
+    return lgb.train(
+        lgb_params(model_cfg, seed, objective), dtr, num_boost_round=model_cfg["residual_max_rounds"],
+        valid_sets=[dva], callbacks=[lgb.early_stopping(model_cfg["early_stopping_rounds"], verbose=False)],
+    )
+
+
+def residual_raw(booster: lgb.Booster, X) -> np.ndarray:
+    return booster.predict(X, raw_score=True, num_iteration=booster.best_iteration or booster.current_iteration())

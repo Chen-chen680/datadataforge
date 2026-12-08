@@ -50,7 +50,14 @@ def run(ctx: RunContext) -> None:
     rows = []
     for col in pred_cols:
         name = col.removeprefix("pred_")
-        section = exps[name].section if name in exps else "baseline"
+        if name in exps:
+            section = exps[name].section
+        elif name.startswith("naive_"):
+            section = "naive_single_stage"
+        elif name == "backbone":
+            section = "backbone"
+        else:
+            section = "baseline"
         for sl, m in masks.items():
             if m.sum() == 0:
                 continue
@@ -59,7 +66,8 @@ def run(ctx: RunContext) -> None:
     metrics = pd.DataFrame(rows)
     metrics.to_csv(tables / "metrics_by_slice.csv", index=False)
     mae = metrics.pivot(index="model", columns="slice", values="MAE")
-    order = ["persistence", "seasonal_naive", "calendar_mean", *exps.keys()]
+    order = ["persistence", "seasonal_naive", "calendar_mean", "backbone", *exps.keys(),
+             *[f"naive_{n}" for n, e in exps.items() if e.section == "main"]]
     mae = mae.reindex([m for m in order if m in mae.index])[[s for s in masks if s in mae.columns]]
     mae.to_csv(tables / "mae_by_slice.csv")
     counts = metrics[metrics.model == BASE].set_index("slice")["n"]
@@ -80,6 +88,17 @@ def run(ctx: RunContext) -> None:
             base_mae = float((test.loc[m, "y"] - test.loc[m, f"pred_{BASE}"]).abs().mean())
             boot.append({"experiment": name, "section": exps[name].section, "slice": sl, "n": int(m.sum()),
                          "mae_g0": base_mae, **r, "delta_pct": 100 * r["delta_mae"] / base_mae})
+    # naive single-stage fusion, each against the naive single-stage G0
+    for name in [n for n, e in exps.items() if e.section == "main" and n != BASE]:
+        col, base_col = f"pred_naive_{name}", f"pred_naive_{BASE}"
+        if col not in test:
+            continue
+        m = masks["overall"]
+        r = paired_day_bootstrap(test.loc[m, "y"], test.loc[m, base_col], test.loc[m, col], day[m],
+                                 n=cfg["evaluation"]["bootstrap_resamples"])
+        base_mae = float((test.loc[m, "y"] - test.loc[m, base_col]).abs().mean())
+        boot.append({"experiment": f"naive_{name}", "section": "naive_single_stage", "slice": "overall",
+                     "n": int(m.sum()), "mae_g0": base_mae, **r, "delta_pct": 100 * r["delta_mae"] / base_mae})
     boot = pd.DataFrame(boot)
     boot.to_csv(tables / "gain_vs_g0_bootstrap.csv", index=False)
 
@@ -87,9 +106,9 @@ def run(ctx: RunContext) -> None:
     rolling = pd.read_parquet(rd / "rolling.parquet")
     rolling.pivot(index="test", columns="experiment", values="mae").to_csv(tables / "rolling_origin_mae.csv")
     outage = pd.read_parquet(rd / "outage.parquet")
-    om = outage.merge(test[["cell_id", "hour_utc", f"pred_{BASE}", f"pred_{MAIN_NEW}"]], on=["cell_id", "hour_utc"])
-    out_rows = [{"variant": "G0 (no external data)", "mae": float((om.y - om[f"pred_{BASE}"]).abs().mean())},
-                {"variant": "ALL (all sources)", "mae": float((om.y - om[f"pred_{MAIN_NEW}"]).abs().mean())}]
+    om = outage.merge(test[["cell_id", "hour_utc"]], on=["cell_id", "hour_utc"])  # same rows as the main tables
+    out_rows = [{"variant": "G0 (no external data), seed 1", "mae": float((om.y - om["pred_G0_seed1"]).abs().mean())},
+                {"variant": "ALL (all sources), seed 1", "mae": float((om.y - om["pred_ALL_seed1"]).abs().mean())}]
     for c in [c for c in om.columns if c.startswith("pred_ALL_without_")]:
         out_rows.append({"variant": f"ALL, {c.removeprefix('pred_ALL_without_')} feed lost at inference",
                          "mae": float((om.y - om[c]).abs().mean())})
@@ -102,7 +121,7 @@ def run(ctx: RunContext) -> None:
     feats = pd.read_parquet(features_path(cfg))
     feats = feats[feats["in_period"]]
     feats = feats[assign_split(feats, cfg) == "test"]
-    shap_groups, shap_top = grouped_shap(rd / "model_ALL.txt", feats)
+    shap_groups, shap_top = grouped_shap(rd / "model_residual_ALL.txt", feats)
     shap_groups.to_csv(tables / "shap_groups_ALL.csv")
     shap_top.to_csv(tables / "shap_top_features_ALL.csv")
 

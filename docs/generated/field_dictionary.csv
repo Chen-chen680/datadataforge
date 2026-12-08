@@ -4,7 +4,7 @@ hour_utc,"datetime64[ns, UTC]",UTC 时刻,小时起点（UTC，tz-aware），时
 pickups,float64,次/小时,该分区该小时上客量（yellow+green），预测目标,nyc_tlc_trips,数据源缺失小时为 NaN（不填 0）；真实 0 记为 0,0.00%
 yellow,float64,次/小时,黄色出租车上客量,nyc_tlc_trips,同 pickups,0.00%
 green,float64,次/小时,绿色出租车上客量,nyc_tlc_trips,同 pickups,0.00%
-pickups_status,str,枚举,observed / source_missing：全市小时总量低于同一当地周内小时中位数 30% 判为数据源缺失,derived,不缺失,0.00%
+pickups_status,str,枚举,observed / source_missing：全市小时总量低于同一当地周内小时中位数 10% 判为数据源缺失,derived,不缺失,0.00%
 fc_precip_mm,float64,mm/h,"前一日起报的降水预报（precipitation_previous_day1），最近格点；为 [h, h+1) 累计量（Open-Meteo 以小时末标记，已前移 1 小时对齐）",openmeteo_previous_runs,接口缺测为 NaN，不插补,0.00%
 fc_temp_c,float64,°C,前一日起报的 2 m 气温预报,openmeteo_previous_runs,同上,0.00%
 fc_apparent_temp_c,float64,°C,前一日起报的体感温度预报,openmeteo_previous_runs,同上,0.00%
@@ -15,17 +15,17 @@ oracle_temp_c,float64,°C,ERA5 再分析气温（仅参考实验）,openmeteo_hi
 oracle_apparent_temp_c,float64,°C,ERA5 再分析体感温度（仅参考实验）,openmeteo_historical_weather,同上,0.00%
 oracle_rh,int64,%,ERA5 再分析相对湿度（仅参考实验）,openmeteo_historical_weather,同上,0.00%
 oracle_wind_ms,float64,m/s,ERA5 再分析 10 m 风速（仅参考实验）,openmeteo_historical_weather,同上,0.00%
-obs_temp_c,float64,°C,KNYC/KLGA/KJFK 例行 METAR 气温，反距离加权到分区质心,iem_asos_nyc,该小时无站点报告则 NaN，obs_missing=True,0.14%
+obs_temp_c,float64,°C,KNYC/KLGA/KJFK 例行 METAR 气温，反距离加权到分区质心,iem_asos_nyc,该小时无站点报告则 NaN，obs_missing=True,0.09%
 obs_n_stations,int16,个,该小时参与加权且有报告的气象站数,derived,不缺失,0.00%
-obs_rh,float64,%,站点相对湿度（IDW）,iem_asos_nyc,同上,0.14%
-obs_wind_ms,float64,m/s,站点风速（节→m/s，IDW）,iem_asos_nyc,同上,0.14%
-obs_pressure_hpa,float64,hPa,海平面气压（IDW；KNYC 不报，由 LGA/JFK 加权）,iem_asos_nyc,同上,0.14%
-obs_precip_mm,float64,mm/h,过去 1 小时降水（p01i，英寸→mm，微量记 0，IDW）；也作为雨天评估切片标签,iem_asos_nyc,同上,0.14%
+obs_rh,float64,%,站点相对湿度（IDW）,iem_asos_nyc,同上,0.09%
+obs_wind_ms,float64,m/s,站点风速（节→m/s，IDW）,iem_asos_nyc,同上,0.09%
+obs_pressure_hpa,float64,hPa,海平面气压（IDW；KNYC 不报，由 LGA/JFK 加权）,iem_asos_nyc,同上,0.09%
+obs_precip_mm,float64,mm/h,过去 1 小时降水（p01i，英寸→mm，微量记 0，IDW）；也作为雨天评估切片标签,iem_asos_nyc,同上,0.09%
 obs_missing,bool,bool,任一气象变量无可用站点,derived,不缺失,0.00%
 aq_pm25,float64,µg/m³,AirNow 小时 PM2.5，25 km 内最近 4 站 IDW,airnow_hourly,该小时无站点报告则 NaN，aq_missing=True,0.01%
 aq_n_stations,int16,个,该小时参与加权且报告 PM2.5 的监测站数,derived,不缺失,0.00%
-aq_o3,float64,ppb,AirNow 小时臭氧（IDW）,airnow_hourly,同上,0.16%
-aq_no2,float64,ppb,AirNow 小时 NO2（IDW）,airnow_hourly,同上,6.34%
+aq_o3,float64,ppb,AirNow 小时臭氧（IDW）,airnow_hourly,同上,0.30%
+aq_no2,float64,ppb,AirNow 小时 NO2（IDW）,airnow_hourly,同上,5.55%
 aq_missing,bool,bool,任一污染物无可用站点,derived,不缺失,0.00%
 cell_name,str,-,分区名称,nyc_taxi_zones,不缺失,0.00%
 group,str,-,所属行政区（borough）,nyc_taxi_zones,不缺失,0.00%

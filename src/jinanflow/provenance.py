@@ -110,6 +110,15 @@ def register(
     return entry
 
 
+def forget(cfg: Config, file: str | Path) -> bool:
+    """Drop a raw file's entry (use when a download is superseded and deleted)."""
+    rel = Path(file).resolve().relative_to(cfg.root).as_posix()
+    files = load_files(cfg)
+    kept = [f for f in files if f["path"] != rel]
+    _write_yaml(cfg.path_for("files"), {"files": kept})
+    return len(kept) != len(files)
+
+
 def verify(cfg: Config) -> list[str]:
     """Problems found: missing or changed registered files, and unregistered raw files."""
     problems: list[str] = []
