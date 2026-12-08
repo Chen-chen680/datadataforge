@@ -1,0 +1,58 @@
+import pytest
+import yaml
+
+from jinanflow.config import Config
+from jinanflow.provenance import ProvenanceError, register, verify
+
+
+@pytest.fixture
+def cfg(tmp_path):
+    (tmp_path / "provenance").mkdir()
+    (tmp_path / "data" / "raw" / "src_a").mkdir(parents=True)
+    sources = {"sources": {"src_a": {"name": "Source A", "url": "http://example.org/a"}}}
+    (tmp_path / "provenance" / "sources.yaml").write_text(yaml.safe_dump(sources), encoding="utf-8")
+    paths = {"raw": "data/raw", "sources": "provenance/sources.yaml", "files": "provenance/files.yaml"}
+    return Config(data={"paths": paths}, path=tmp_path / "cfg.yaml", root=tmp_path)
+
+
+def _raw_file(cfg, name="a.csv", content="x,y\n1,2\n"):
+    path = cfg.path_for("raw") / "src_a" / name
+    path.write_text(content, encoding="utf-8")
+    return path
+
+
+def test_register_then_verify_is_clean(cfg):
+    entry = register(cfg, _raw_file(cfg), "src_a", version="v1")
+    assert entry["path"] == "data/raw/src_a/a.csv"
+    assert entry["url"] == "http://example.org/a"
+    assert len(entry["sha256"]) == 64
+    assert verify(cfg) == []
+
+
+def test_verify_detects_changed_missing_and_unregistered(cfg):
+    path = _raw_file(cfg)
+    register(cfg, path, "src_a")
+    path.write_text("tampered\n", encoding="utf-8")
+    _raw_file(cfg, "b.csv")
+    problems = verify(cfg)
+    assert "checksum mismatch: data/raw/src_a/a.csv" in problems
+    assert "unregistered: data/raw/src_a/b.csv" in problems
+    path.unlink()
+    assert "missing: data/raw/src_a/a.csv" in verify(cfg)
+
+
+def test_reregistering_replaces_entry(cfg):
+    path = _raw_file(cfg)
+    register(cfg, path, "src_a")
+    register(cfg, path, "src_a", version="v2")
+    files = yaml.safe_load(cfg.path_for("files").read_text(encoding="utf-8"))["files"]
+    assert [f["version"] for f in files] == ["v2"]
+
+
+def test_rejects_unknown_source_and_files_outside_raw(cfg, tmp_path):
+    with pytest.raises(ProvenanceError, match="unknown source"):
+        register(cfg, _raw_file(cfg), "nope")
+    outside = tmp_path / "elsewhere.csv"
+    outside.write_text("x\n", encoding="utf-8")
+    with pytest.raises(ProvenanceError, match="must live under"):
+        register(cfg, outside, "src_a")

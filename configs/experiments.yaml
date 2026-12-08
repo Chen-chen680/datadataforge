@@ -1,0 +1,29 @@
+# Ablation design (PLAN.md §3.7). Each experiment is a list of feature-group prefixes.
+# Every experiment uses the same frozen model config from default.yaml; only the prefixes differ.
+# Feature columns are named <prefix>__<feature>, e.g. wfc__precip_mm.
+#
+# Prefixes: g0 (trip history + timestamp), wfc (day-ahead weather forecast), wobs (station
+# meteorology, t-1), aq (pollutants, t-1), geo (pre-period facilities), hol (holiday calendar),
+# ref_wx_oracle (observed/reanalysis weather), ref_fac_post (post-period facility snapshots).
+# ref_* prefixes may appear only in the `reference` section (rule 一.3).
+
+main:
+  G0:      [g0]
+  G0+W:    [g0, wfc, wobs]
+  G0+G:    [g0, geo]
+  G0+W+G:  [g0, wfc, wobs, geo]
+  G0+A:    [g0, aq]
+  ALL:     [g0, wfc, wobs, aq, geo]
+
+loo:
+  ALL-W:   [g0, aq, geo]
+  ALL-A:   [g0, wfc, wobs, geo]
+  ALL-G:   [g0, wfc, wobs, aq]
+
+weather_split:
+  G0+wfc:  [g0, wfc]
+  G0+wobs: [g0, wobs]
+
+reference:
+  R1_oracle_weather:         [g0, ref_wx_oracle, wobs, aq, geo]
+  R2_post_period_facilities: [g0, wfc, wobs, aq, geo, ref_fac_post]

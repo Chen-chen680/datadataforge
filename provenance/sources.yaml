@@ -1,0 +1,184 @@
+# Hand-maintained metadata for every data source (rule: 来源可追溯; 数据权限 1-4).
+# Per-file checksums are machine-written to provenance/files.yaml by
+#   python -m jinanflow.provenance register <files...> --source <id>
+#
+# use: main | reference (labeled, excluded from main results) | fallback | optional
+# crs: wgs84 | gcj02 | bd09 | unknown (unknown until checked in T02/T10)
+# Catalog facts below were read from data.jinan.gov.cn on 2026-12-07.
+
+sources:
+  jinan_taxi_gps_cruise:
+    name: 出租车定位巡航历史数据GPS
+    publisher: 济南市交通运输局
+    role: target
+    use: main                      # Tier A
+    url: http://data.jinan.gov.cn/jinan/catalog/abf6a9865d77474cbb46828f1c30a88d
+    open_attribute: 无条件开放
+    license: 济南市公共数据开放网 公共数据开放平台数据使用许可
+    citation: 数据来源：济南市公共数据开放网，济南市交通运输局
+    declared_period: 2025-06 to 2026-05
+    declared_rows: 42870833
+    fields: [deviceno, datetime, lon, lat, speed, mileage, direction, state, add_time]
+    crs: unknown
+    timezone: Asia/Shanghai
+    notes: Page download capped at 1,000 rows; full data via 库表/文件. state dictionary is on the download page.
+
+  jinan_ride_hailing_orders:
+    name: 网约车交易订单信息
+    publisher: 济南市交通运输局
+    role: target
+    use: fallback                  # Tier B; needs approval
+    url: http://data.jinan.gov.cn/jinan/catalog/eb6022516f5f4fca8b4f9846cf543bd6
+    api: http://data.jinan.gov.cn/gateway/api/1/wycfycx
+    open_attribute: 有条件开放
+    license: 济南市公共数据开放网 公共数据开放平台数据使用许可 + 专项安全承诺
+    citation: 数据来源：济南市公共数据开放网，济南市交通运输局
+    declared_period: 2023-08 to 2025-07
+    declared_rows: 85461225
+    crs: unknown
+    timezone: Asia/Shanghai
+    notes: Redistribution and public dissemination are forbidden; never push derived data to the public repo.
+
+  jinan_taxi_meter:
+    name: 出租车计价器信息
+    publisher: 济南市交通运输局
+    role: target
+    use: fallback                  # Tier B alternative; needs approval
+    url: http://data.jinan.gov.cn/jinan/catalog/d1b97b0fd63c4de48bcc1528096f12b7
+    open_attribute: 有条件开放
+    license: 济南市公共数据开放网 公共数据开放平台数据使用许可 + 安全承诺
+    citation: 数据来源：济南市公共数据开放网，济南市交通运输局
+    declared_period: 2024-09
+    declared_rows: 13390867
+    crs: unknown
+    timezone: Asia/Shanghai
+
+  jinan_air_quality_online:
+    name: 济南市空气质量在线监测数据
+    publisher: 济南市生态环境局
+    role: air_quality+station_meteorology
+    use: main
+    url: http://data.jinan.gov.cn/jinan/catalog/c98ead618cf846a7aff667311e834228
+    open_attribute: 无条件开放
+    license: 济南市公共数据开放网 公共数据开放平台数据使用许可
+    citation: 数据来源：济南市公共数据开放网，济南市生态环境局
+    declared_period: 2024-04 to 2025-07
+    declared_rows: 8432032
+    timezone: Asia/Shanghai
+    notes: No station coordinates in the schema (geocode in T07). Station meteorology feeds the wobs group.
+
+  jinan_bus_stops:
+    name: 济南市公交站点
+    publisher: 济南市交通运输局
+    role: geo
+    use: main                      # snapshot 2025-04 predates the study period
+    url: http://data.jinan.gov.cn/jinan/catalog/db88feae403a481cb12e73e73517d59c
+    open_attribute: 无条件开放
+    license: 济南市公共数据开放网 公共数据开放平台数据使用许可
+    citation: 数据来源：济南市公共数据开放网，济南市交通运输局
+    declared_period: 2025-04
+    declared_rows: 12864
+    crs: unknown
+
+  jinan_parking:
+    name: 济南市全市停车场信息
+    publisher: 济南市城管局
+    role: geo
+    use: reference                 # snapshot 2025-06 to 2026-05 postdates forecast time (R2)
+    url: http://data.jinan.gov.cn/jinan/catalog/46ff00884617482f8335403e892d7eef
+    open_attribute: 无条件开放
+    license: 济南市公共数据开放网 公共数据开放平台数据使用许可
+    citation: 数据来源：济南市公共数据开放网，济南市城管局
+    declared_period: 2025-06 to 2026-05
+    declared_rows: 18040
+    crs: unknown
+
+  jinan_metro_exits:
+    name: 地铁站点出入口信息
+    publisher: 济南市交通运输局
+    role: geo
+    use: reference                 # snapshot postdates forecast time (R2); no coordinates
+    url: http://data.jinan.gov.cn/jinan/catalog/5e95c7ebf68d48439e00cfd4a9ac1069
+    open_attribute: 无条件开放
+    license: 济南市公共数据开放网 公共数据开放平台数据使用许可
+    citation: 数据来源：济南市公共数据开放网，济南市交通运输局
+    declared_period: 2025-06 to 2026-05
+    declared_rows: 143
+
+  jinan_hourly_forecast:
+    name: 济南市逐小时预报信息数据
+    publisher: 济南市气象局
+    role: weather
+    use: optional                  # cross-check only; catalog field metadata is misaligned, no precipitation
+    url: http://data.jinan.gov.cn/jinan/catalog/e65b0afead174d7cb1cf43a85e3ccd37
+    open_attribute: 无条件开放
+    license: 济南市公共数据开放网 公共数据开放平台数据使用许可
+    citation: 数据来源：济南市公共数据开放网，济南市气象局
+    declared_period: 2024-04 to 2025-07
+    declared_rows: 20448120
+
+  openmeteo_previous_runs:
+    name: Open-Meteo Previous Runs API (previous_day1)
+    publisher: Open-Meteo
+    role: weather
+    use: main                      # day-ahead forecasts; available at forecast time
+    url: https://open-meteo.com/en/docs/previous-runs-api
+    license: CC BY 4.0 (free API: non-commercial use)
+    license_url: https://open-meteo.com/en/license
+    citation: Weather data by Open-Meteo.com (CC BY 4.0); values resampled to H3 cells
+    crs: wgs84
+    timezone: GMT (converted to Asia/Shanghai)
+
+  openmeteo_historical_weather:
+    name: Open-Meteo Historical Weather API (ERA5 reanalysis)
+    publisher: Open-Meteo
+    role: weather
+    use: reference                 # R1 oracle weather and rain-slice labels only
+    url: https://open-meteo.com/en/docs/historical-weather-api
+    license: CC BY 4.0 (free API: non-commercial use)
+    license_url: https://open-meteo.com/en/license
+    citation: Weather data by Open-Meteo.com (CC BY 4.0)
+    crs: wgs84
+
+  openmeteo_historical_forecast:
+    name: Open-Meteo Historical Forecast API
+    publisher: Open-Meteo
+    role: weather
+    use: reference
+    url: https://open-meteo.com/en/docs/historical-forecast-api
+    license: CC BY 4.0 (free API: non-commercial use)
+    license_url: https://open-meteo.com/en/license
+    citation: Weather data by Open-Meteo.com (CC BY 4.0)
+    crs: wgs84
+
+  osm_china_20250101:
+    name: OpenStreetMap China extract, 2025-01-01 snapshot
+    publisher: OpenStreetMap contributors (via Geofabrik)
+    role: geo
+    use: main                      # dated before the study period
+    url: https://download.geofabrik.de/asia/china/china-250101.osm.pbf
+    license: ODbL 1.0
+    license_url: https://www.openstreetmap.org/copyright
+    citation: © OpenStreetMap contributors
+    crs: wgs84
+    notes: Derived database must be shared alike (ODbL); state this in the dataset's terms of use.
+
+  cn_holidays_2025:
+    name: 国务院办公厅关于2025年部分节假日安排的通知
+    publisher: 国务院办公厅
+    role: holiday
+    use: optional                  # out of the main ablation unless the test range contains a holiday
+    url: null                      # T09: add the gov.cn URL
+    license: public government notice
+    citation: 国务院办公厅关于2025年部分节假日安排的通知
+
+  nyc_tlc_trips:
+    name: NYC TLC Trip Record Data (yellow + green)
+    publisher: NYC Taxi & Limousine Commission
+    role: target
+    use: fallback                  # Tier C; only if Gate 1 and Gate 2 both fail
+    url: https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+    license: NYC Open Data terms of use
+    citation: NYC Taxi & Limousine Commission, TLC Trip Record Data
+    crs: none (taxi zone IDs)
+    timezone: America/New_York

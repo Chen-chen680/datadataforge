@@ -1,0 +1,69 @@
+# JinanFlow pipeline configuration. Every tunable lives here; nothing is hard-coded in src/.
+# Values marked (Gate 1) are placeholders until the Tier A coverage check (PLAN.md §5).
+
+study:
+  city: jinan
+  bbox: [116.85, 36.55, 117.30, 36.78]   # lon_min, lat_min, lon_max, lat_max (WGS-84). (Gate 1)
+  period: [2025-06-01, 2025-07-31]       # inclusive days. (Gate 1)
+  tz: Asia/Shanghai
+
+grid:
+  h3_res: 7                  # ~1.2 km edge; rationale tested by the scale-sensitivity run (PLAN §3.12)
+  sensitivity_res: [6, 7, 8]
+  neighbor_k: 1
+  eval_min_mean_pickups: 1.0 # evaluation cells: train-period mean >= 1 pickup/h
+
+split:                       # chronological; inclusive days; test strictly after train. (Gate 1)
+  train: [2025-06-01, 2025-07-06]
+  val:   [2025-07-07, 2025-07-17]
+  test:  [2025-07-18, 2025-07-31]
+  rolling_origin_folds: 3
+
+missing:
+  source_missing_ratio: 0.30 # hour is source-missing if fixes/devices < 30 % of its hour-of-week median
+
+gps:
+  max_speed_kmh: 120
+  max_transition_gap_min: 5  # empty->occupied transitions with a longer gap are flagged uncertain
+  trip_min_minutes: 1
+  trip_max_hours: 3
+  min_trip_km: 0.2
+
+availability_lag_h:          # hours between observation and use (rule 一.3)
+  aq: 1
+  wobs: 1
+
+weather:
+  point_spacing_deg: 0.1
+  forecast_variant: previous_day1   # Open-Meteo Previous Runs API; issued >= 24 h before target hour
+
+model:                       # tuned once on G0 validation (T16), then frozen for every experiment
+  objective: tweedie
+  tweedie_variance_power: 1.3
+  learning_rate: 0.05
+  num_leaves: 63
+  min_data_in_leaf: 100
+  feature_fraction: 0.8
+  num_boost_round: 5000
+  early_stopping_rounds: 100
+  seeds: [1, 2, 3]
+
+evaluation:
+  bootstrap_resamples: 1000
+  peak_hours: [7, 8, 9, 17, 18, 19]   # weekday peak slice
+  rain_mm: 0.1
+  heavy_rain_mm: 2.5
+  pollution_aqi_level: 3
+  high_activity_quantile: 0.9
+
+paths:                       # relative to the repo root
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  features: data/features
+  runs: data/runs
+  reports: reports
+  sources: provenance/sources.yaml
+  files: provenance/files.yaml
+  experiments: configs/experiments.yaml
+  semantic_map: configs/semantic_map.yaml

@@ -1,0 +1,70 @@
+# Semantic alignment layer (PLAN.md §3.10): maps each source's vocabulary onto one schema.
+# Empty mappings are filled by the task noted beside them.
+
+functional_classes:          # L1 classes; geo features are geo__n_<class>
+  - transport
+  - commercial
+  - food
+  - residential
+  - education
+  - medical
+  - office
+  - leisure_scenic
+  - public_service
+
+osm_tags:                    # "key=value" or "key=*" -> class; first match wins (T08/T12)
+  amenity=restaurant: food
+  amenity=fast_food: food
+  amenity=cafe: food
+  amenity=food_court: food
+  amenity=school: education
+  amenity=university: education
+  amenity=college: education
+  amenity=kindergarten: education
+  amenity=hospital: medical
+  amenity=clinic: medical
+  amenity=pharmacy: medical
+  amenity=bus_station: transport
+  amenity=parking: transport
+  railway=station: transport
+  public_transport=station: transport
+  amenity=townhall: public_service
+  amenity=police: public_service
+  amenity=post_office: public_service
+  amenity=bank: commercial
+  shop=*: commercial
+  office=*: office
+  tourism=*: leisure_scenic
+  leisure=park: leisure_scenic
+  landuse=residential: residential
+  building=apartments: residential
+  building=residential: residential
+
+jinan_sources:               # whole-source class, or a category mapping
+  jinan_bus_stops: transport
+  jinan_metro_exits: transport
+  jinan_parking: {}          # T12: map 一级目录/二级目录/三级目录 values after inspecting the data
+
+units:                       # canonical unit per quantity
+  precipitation: mm
+  temperature: degC
+  relative_humidity: percent
+  wind_speed: m/s            # request Open-Meteo with wind_speed_unit=ms (default is km/h)
+  pressure: hPa
+  pm25: ug/m3
+  pm10: ug/m3
+  o3: ug/m3
+  no2: ug/m3
+  so2: ug/m3
+  co: mg/m3
+
+codes:
+  gps_state: {}              # T02/T11: fill from the portal's 车辆状态 dictionary
+  aqi_level:                 # HJ 633-2012 levels
+    优: 1
+    良: 2
+    轻度污染: 3
+    中度污染: 4
+    重度污染: 5
+    严重污染: 6
+  district_code: GB/T 2260   # on_area / station_area_no / xzqhbm -> 6-digit codes

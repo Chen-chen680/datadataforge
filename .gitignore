@@ -1,0 +1,34 @@
+# ---- Data: raw/interim hold trip records with device IDs and exact coordinates.
+# They must never be committed (competition privacy rule; the repo is public).
+data/*
+!data/README.md
+
+# ---- Secrets (Jinan portal API token)
+.env
+
+# ---- Local-only competition files in the repo root
+# Setup_1.2.109.exe: 246 MB installer (over GitHub's 100 MB limit)
+# SDP使用手册.docx: contains access-seed information
+# 国数立方・数据资源开发利用共创平台方案.docx: contains personal contact details
+/*.exe
+/*.docx
+~$*
+
+# ---- Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+.ipynb_checkpoints/
+build/
+dist/
+
+# ---- OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ---- Claude Code local settings
+.claude/settings.local.json
