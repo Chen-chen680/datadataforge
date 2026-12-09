@@ -31,6 +31,7 @@ COPY src ./src
 COPY configs ./configs
 COPY provenance ./provenance
 COPY tests ./tests
+COPY scripts ./scripts
 
 # --no-deps: the locked versions above are authoritative, not the ranges in pyproject.toml
 RUN pip install --no-cache-dir --no-deps -e .
