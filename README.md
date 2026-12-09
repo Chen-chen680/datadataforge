@@ -22,9 +22,11 @@ Python 3.11 (tested on Windows 11; the code has no OS-specific parts).
 
 ```bash
 uv venv --python 3.11 .venv
-uv pip install --python .venv/Scripts/python.exe -e ".[dev]"   # Linux/macOS: .venv/bin/python
+uv pip install --python .venv/bin/python -e ".[dev]"            # Windows: .venv/Scripts/python.exe
 # or: conda env create -f environment.yml && conda activate jinanflow
 ```
+
+Container: `docker build -t jinanflow:1.0 .` — the image pins `requirements-lock.txt` and can run every stage; build/run examples and the volume layout are in `docs/容器镜像说明.md`.
 
 Exact versions used for the reported results are in `requirements-lock.txt`. Main dependencies: pandas, pyarrow, geopandas, shapely, h3, duckdb, lightgbm, scipy, matplotlib, osmium, requests, pyyaml, python-dotenv. `pytest` comes with the dev extra. Extracting the portal RAR archives needs 7-Zip on PATH.
 
@@ -58,21 +60,21 @@ python -m jinanflow.pipeline --stage all --from-panel release/v1.0/jinan_ridehai
 python -m jinanflow.provenance verify               # re-hash every raw file against provenance/files.yaml
 ```
 
-The OSM Shandong snapshot (`shandong-250101.osm.pbf`, 61 MB, Geofabrik) goes to `data/raw/osm_shandong_20250101/`. The `ingest` stage downloads Open-Meteo and Meteostat.
+The `ingest` stage downloads Open-Meteo (day-ahead forecasts and ERA5), Meteostat station 54823 and the dated OSM Shandong extract (`shandong-250101.osm.pbf`, 61 MB, Geofabrik) into `data/raw/`. The portal files (air quality, bus stops) go through `python -m jinanflow.ingest.jinan_portal`; the order target needs the approved token.
 
 The stages run in this order. Each one can be run alone with `--stage <name>`.
 
 | # | Stage | Reads | Writes | Runtime ⏱ |
 |---|---|---|---|---|
-| 0 | provenance | `data/raw/**`, `provenance/files.yaml` | checksum verification | |
-| 1 | ingest | the internet (Open-Meteo, Meteostat) | `data/raw/<source_id>/`, `provenance/files.yaml` | |
-| 2 | clean | orders extract, portal files, OSM | `data/interim/*.parquet`, `data/processed/cells.*`, `data/interim/qc/*.json` | |
-| 3 | align | interim tables, Open-Meteo JSON | `data/processed/panel.parquet`, `release/v1.0/` | |
-| 4 | qc | panel | `reports/qc_metrics.json`, `reports/tables/qc_*.csv` | |
-| 5 | features | panel (or `--from-panel`) | `data/features/features.parquet` | |
-| 6 | train | features, `configs/experiments.yaml` | `data/runs/<config_hash>/` (predictions, models, outage, rolling; checkpointed, resumable) | |
-| 7 | evaluate | runs | `reports/tables/*.csv`, `reports/eval_summary.json` | |
-| 8 | report | tables | `reports/figures/*.png`, `reports/results.md`, `docs/generated/*` | |
+| 0 | provenance | `data/raw/**`, `provenance/files.yaml` | checksum verification | seconds |
+| 1 | ingest | the internet (Open-Meteo, Meteostat, OSM) | `data/raw/<source_id>/`, `provenance/files.yaml` | 131 s for Open-Meteo + Meteostat; 114 s more with the 61 MB OSM extract |
+| 2 | clean | orders extract, portal files, OSM | `data/interim/*.parquet`, `data/processed/cells.*`, `data/interim/qc/*.json` | needs the order data (not measured here) |
+| 3 | align | interim tables, Open-Meteo JSON | `data/processed/panel.parquet`, `release/v1.0/` | needs the order data |
+| 4 | qc | panel | `reports/qc_metrics.json`, `reports/tables/qc_*.csv` | needs the order data |
+| 5 | features | panel (or `--from-panel`) | `data/features/features.parquet` | minutes |
+| 6 | train | features, `configs/experiments.yaml` | `data/runs/<config_hash>/` (predictions, models, outage, rolling; checkpointed, resumable) | 30–90 min on a laptop (DEV_PLAN §10) |
+| 7 | evaluate | runs | `reports/tables/*.csv`, `reports/eval_summary.json` | 10–20 min (DEV_PLAN §10) |
+| 8 | report | tables | `reports/figures/*.png`, `reports/results.md`, `docs/generated/*` | minutes |
 
 Every output is stamped with the config hash and the git commit (`Config.hash`, `git_sha()`).
 

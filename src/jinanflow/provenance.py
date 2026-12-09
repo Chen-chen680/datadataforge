@@ -141,8 +141,15 @@ def verify(cfg: Config) -> list[str]:
 
 def run(ctx: RunContext) -> None:
     problems = verify(ctx.cfg)
-    if problems:
-        raise ProvenanceError("provenance check failed:\n  " + "\n  ".join(problems))
+    # A registered file that is not present (raw data on another machine, or cleaned up after the
+    # run) is expected on a fresh clone; only a changed checksum or an unregistered raw file means
+    # the record no longer matches what is on disk.
+    missing = [p for p in problems if p.startswith("missing: ")]
+    hard = [p for p in problems if not p.startswith("missing: ")]
+    if missing:
+        print(f"[provenance] {len(missing)} registered raw file(s) absent here; the rest were verified")
+    if hard:
+        raise ProvenanceError("provenance check failed:\n  " + "\n  ".join(hard))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -170,10 +177,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     problems = verify(cfg)
-    for problem in problems:
+    missing = [p for p in problems if p.startswith("missing: ")]
+    hard = [p for p in problems if not p.startswith("missing: ")]
+    for problem in hard:
         print(problem)
-    print("ok" if not problems else f"{len(problems)} problem(s)")
-    return 1 if problems else 0
+    if missing:  # expected on a clone without the raw data (data/ is git-ignored)
+        print(f"{len(missing)} registered file(s) not present here; fetch them to re-check their checksums")
+    print("ok" if not hard else f"{len(hard)} problem(s)")
+    return 1 if hard else 0
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Plan review: is JinanFlow on-topic (切题)?
 
-> **Update 2026-12-08 (Beijing).** Gate 1 failed for Jinan, so the main study now runs on NYC (see `PLAN.md` §0). The design, rules and stage structure below still apply; Jinan-specific sources and H3 cells are replaced by NYC sources and TLC taxi zones. The final requirement-to-evidence checklist is the appendix of `docs/技术报告.md`.
+> **Update.** The main study is Jinan on 网约车交易订单信息 (PLAN.md §0, decision 2026-12-08 22:00); the NYC prototype is archived. The review below was written against the Jinan plan and still applies.
 
 Reviewed `PLAN.md` (2026-12-07) and `项目预案.md` against every requirement in `参赛说明.md`.
 

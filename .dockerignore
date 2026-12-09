@@ -1,0 +1,18 @@
+.git
+.gitattributes
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.egg-info
+
+# Data, released panel and run outputs are mounted at run time, never copied into the image.
+data
+release
+reports
+docs/generated
+.env
+
+# Local-only competition files
+*.exe
+*.docx

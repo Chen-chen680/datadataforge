@@ -1,76 +1,4 @@
 files:
-- path: data/raw/airnow_hourly/airnow_hourlydata_2024-12.zip
-  source: airnow_hourly
-  sha256: 1d007e6d0e1455b7c307e7625c313e21730523e54d459e3ab24eac21c46da2e2
-  bytes: 14990540
-  retrieved_at: '2026-12-08T11:50:21+08:00'
-  url: https://files.airnowtech.org/airnow/YYYY/YYYYMMDD/HourlyData_YYYYMMDDHH.dat
-  version: '2024-12: 192 hourly files, 0 missing'
-  note: hourly files bundled byte-for-byte into a monthly zip
-- path: data/raw/airnow_hourly/airnow_hourlydata_2025-01.zip
-  source: airnow_hourly
-  sha256: c14c729c48e0cba078b3ba9220fb15431dab908afefd4ef137ff3da15418af0b
-  bytes: 56094700
-  retrieved_at: '2026-12-08T11:52:20+08:00'
-  url: https://files.airnowtech.org/airnow/YYYY/YYYYMMDD/HourlyData_YYYYMMDDHH.dat
-  version: '2025-01: 744 hourly files, 0 missing'
-  note: hourly files bundled byte-for-byte into a monthly zip
-- path: data/raw/airnow_hourly/airnow_hourlydata_2025-02.zip
-  source: airnow_hourly
-  sha256: 8465cd302128c0af60ec1f838f521b2d0867c106b4268a51b809957baad87e08
-  bytes: 51222224
-  retrieved_at: '2026-12-08T11:54:03+08:00'
-  url: https://files.airnowtech.org/airnow/YYYY/YYYYMMDD/HourlyData_YYYYMMDDHH.dat
-  version: '2025-02: 672 hourly files, 0 missing'
-  note: hourly files bundled byte-for-byte into a monthly zip
-- path: data/raw/airnow_hourly/airnow_hourlydata_2025-03.zip
-  source: airnow_hourly
-  sha256: 16c6fb5dd252fe394e2110763623da1e2cb54bbc2dce45ce256d753702d3e29f
-  bytes: 58026181
-  retrieved_at: '2026-12-08T10:32:04+08:00'
-  url: https://files.airnowtech.org/airnow/YYYY/YYYYMMDD/HourlyData_YYYYMMDDHH.dat
-  version: '2025-03: 744 hourly files, 0 missing'
-  note: hourly files bundled byte-for-byte into a monthly zip
-- path: data/raw/airnow_hourly/airnow_hourlydata_2025-04.zip
-  source: airnow_hourly
-  sha256: dcf3a5fe58e798bb2f5e6e5ed57394751bc9b465234bde88ea5714b7c5411681
-  bytes: 55866910
-  retrieved_at: '2026-12-08T10:33:57+08:00'
-  url: https://files.airnowtech.org/airnow/YYYY/YYYYMMDD/HourlyData_YYYYMMDDHH.dat
-  version: '2025-04: 720 hourly files, 0 missing'
-  note: hourly files bundled byte-for-byte into a monthly zip
-- path: data/raw/airnow_hourly/airnow_hourlydata_2025-05.zip
-  source: airnow_hourly
-  sha256: 2f4f4bdb4cf1bc2344a45a8ebcf376a1eebf767690990fc8b8aacb9fa00cc3f8
-  bytes: 57619334
-  retrieved_at: '2026-12-08T10:35:55+08:00'
-  url: https://files.airnowtech.org/airnow/YYYY/YYYYMMDD/HourlyData_YYYYMMDDHH.dat
-  version: '2025-05: 744 hourly files, 0 missing'
-  note: hourly files bundled byte-for-byte into a monthly zip
-- path: data/raw/airnow_hourly/airnow_hourlydata_2025-06.zip
-  source: airnow_hourly
-  sha256: 7aec3bcc81dddd140bfe6ad2706ba37e99aa885d4fb4520dfee04a0393120df5
-  bytes: 55780357
-  retrieved_at: '2026-12-08T10:37:48+08:00'
-  url: https://files.airnowtech.org/airnow/YYYY/YYYYMMDD/HourlyData_YYYYMMDDHH.dat
-  version: '2025-06: 720 hourly files, 0 missing'
-  note: hourly files bundled byte-for-byte into a monthly zip
-- path: data/raw/airnow_hourly/airnow_hourlydata_2025-07.zip
-  source: airnow_hourly
-  sha256: 33723f6907c88354fe973b26913807c05e5efedf3a4438857106123590e82a6d
-  bytes: 2463991
-  retrieved_at: '2026-12-08T10:37:55+08:00'
-  url: https://files.airnowtech.org/airnow/YYYY/YYYYMMDD/HourlyData_YYYYMMDDHH.dat
-  version: '2025-07: 24 hourly files, 0 missing'
-  note: hourly files bundled byte-for-byte into a monthly zip
-- path: data/raw/iem_asos_nyc/asos_2024-12-24_2025-07-01.csv
-  source: iem_asos_nyc
-  sha256: fd9859d78eb6c004e1b41f98cb4f80a4ad54a305d7dc1e3a33b293836f1fe018
-  bytes: 1005034
-  retrieved_at: '2026-12-08T11:49:48+08:00'
-  url: https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py
-  version: routine METAR 2024-12-24..2025-07-01
-  note: null
 - path: data/raw/jinan_air_quality_online/济南市空气质量在线监测数据202407141316.csv
   source: jinan_air_quality_online
   sha256: 23b8411c1f84734e286373c629c9e8dc2186af275396b67757accc86d62c496d
@@ -403,175 +331,39 @@ files:
   source: meteostat_54823
   sha256: 8eb96b355a064632b05ebb0854a057595ca76e2c039db5dd8e578cde4d4f1d06
   bytes: 2408336
-  retrieved_at: '2026-12-08T22:16:15+08:00'
+  retrieved_at: '2026-12-09T15:24:04+08:00'
   url: https://bulk.meteostat.net/v2/hourly/54823.csv.gz
   version: bulk hourly v2
   note: null
 - path: data/raw/meteostat_54823/station.json
   source: meteostat_54823
-  sha256: 82f77ee0142d1ceee92d429c7a59a597257ac8363e96d1e5871387cbebfac51a
-  bytes: 189
-  retrieved_at: '2026-12-08T22:16:18+08:00'
+  sha256: 1429bb64ebb4b3ce3890ffcfb31ceab12f7fa38bbb1e2ccf9dd34ed7172d76d4
+  bytes: 181
+  retrieved_at: '2026-12-09T15:24:07+08:00'
   url: https://bulk.meteostat.net/v2/stations/lite.json.gz
   version: stations lite v2
   note: null
-- path: data/raw/nyc_taxi_zones/taxi_zone_lookup.csv
-  source: nyc_taxi_zones
-  sha256: 1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed
-  bytes: 12331
-  retrieved_at: '2026-12-08T10:25:07+08:00'
-  url: https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv
-  version: taxi_zone_lookup.csv
-  note: null
-- path: data/raw/nyc_taxi_zones/taxi_zones.zip
-  source: nyc_taxi_zones
-  sha256: f6d711917bb4340f8f644d5366c51665489eb2d426dd1a4a55677721ae5adf17
-  bytes: 1022574
-  retrieved_at: '2026-12-08T10:25:07+08:00'
-  url: https://d37ci6vzurychx.cloudfront.net/misc/taxi_zones.zip
-  version: taxi_zones.zip
-  note: null
-- path: data/raw/nyc_tlc_trips/green_tripdata_2025-01.parquet
-  source: nyc_tlc_trips
-  sha256: 84f3a121667157efcbf012c3566a6065df6f8e0312c678cb2f29cd72cc9c0f10
-  bytes: 1178451
-  retrieved_at: '2026-12-08T11:49:44+08:00'
-  url: https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2025-01.parquet
-  version: green 2025-01
-  note: null
-- path: data/raw/nyc_tlc_trips/green_tripdata_2025-02.parquet
-  source: nyc_tlc_trips
-  sha256: b3ffe16a96ba0c68c8a8f8b10f049294ae6eb8d21f2e13b3fdbd452fa2e3498e
-  bytes: 1117474
-  retrieved_at: '2026-12-08T11:49:45+08:00'
-  url: https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2025-02.parquet
-  version: green 2025-02
-  note: null
-- path: data/raw/nyc_tlc_trips/green_tripdata_2025-03.parquet
-  source: nyc_tlc_trips
-  sha256: d58e8d08e5e8a34c12f0d3f5ea049ae25c7c8215218a6af7bf6b8124ecde1c79
-  bytes: 1253510
-  retrieved_at: '2026-12-08T10:26:03+08:00'
-  url: https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2025-03.parquet
-  version: green 2025-03
-  note: null
-- path: data/raw/nyc_tlc_trips/green_tripdata_2025-04.parquet
-  source: nyc_tlc_trips
-  sha256: 6cf7ca2a4dd8907437e2e4b4728f62b353712ff09b322223a61e01aecee02411
-  bytes: 1269227
-  retrieved_at: '2026-12-08T10:26:04+08:00'
-  url: https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2025-04.parquet
-  version: green 2025-04
-  note: null
-- path: data/raw/nyc_tlc_trips/green_tripdata_2025-05.parquet
-  source: nyc_tlc_trips
-  sha256: dcbf4afce26d1adc544a89ee1bdac88089b1bbaa300685144d31eee646da58bb
-  bytes: 1338798
-  retrieved_at: '2026-12-08T10:26:04+08:00'
-  url: https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2025-05.parquet
-  version: green 2025-05
-  note: null
-- path: data/raw/nyc_tlc_trips/green_tripdata_2025-06.parquet
-  source: nyc_tlc_trips
-  sha256: 451bc9f29382cca5dc33db05ff399cb137735d19c7449bbaa8b3348b0824f8e3
-  bytes: 1212934
-  retrieved_at: '2026-12-08T10:26:05+08:00'
-  url: https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2025-06.parquet
-  version: green 2025-06
-  note: null
-- path: data/raw/nyc_tlc_trips/yellow_tripdata_2025-01.parquet
-  source: nyc_tlc_trips
-  sha256: 9af277e4c0d3f9deb30644da822981e1e7df6af58313170fd3aa8a474485488a
-  bytes: 59158238
-  retrieved_at: '2026-12-08T11:49:32+08:00'
-  url: https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-01.parquet
-  version: yellow 2025-01
-  note: null
-- path: data/raw/nyc_tlc_trips/yellow_tripdata_2025-02.parquet
-  source: nyc_tlc_trips
-  sha256: 037cba555a73663f3a51a2c27816e40e3feb364769942bdf122b9da31e377bd3
-  bytes: 60343086
-  retrieved_at: '2026-12-08T11:49:44+08:00'
-  url: https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-02.parquet
-  version: yellow 2025-02
-  note: null
-- path: data/raw/nyc_tlc_trips/yellow_tripdata_2025-03.parquet
-  source: nyc_tlc_trips
-  sha256: 20c4b77cce457b7cfdae77c5069ca7dc91c167f876a41467f4502ab69487a186
-  bytes: 69964745
-  retrieved_at: '2026-12-08T10:25:21+08:00'
-  url: https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-03.parquet
-  version: yellow 2025-03
-  note: null
-- path: data/raw/nyc_tlc_trips/yellow_tripdata_2025-04.parquet
-  source: nyc_tlc_trips
-  sha256: 6f98938de9380a3f85600533816f0dc0e6d9b5b210e485d623952bac599bbe28
-  bytes: 67352824
-  retrieved_at: '2026-12-08T10:25:34+08:00'
-  url: https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-04.parquet
-  version: yellow 2025-04
-  note: null
-- path: data/raw/nyc_tlc_trips/yellow_tripdata_2025-05.parquet
-  source: nyc_tlc_trips
-  sha256: 7ef46bcd0fceee7f8c0bb38a532be05bceefabb512d4bb0b32a7727dd862b15c
-  bytes: 77837865
-  retrieved_at: '2026-12-08T10:25:49+08:00'
-  url: https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-05.parquet
-  version: yellow 2025-05
-  note: null
-- path: data/raw/nyc_tlc_trips/yellow_tripdata_2025-06.parquet
-  source: nyc_tlc_trips
-  sha256: 1bea7f5b09c744414451fa7fef09fbc5a393ffb1621c859be6ba0df23a14e1b6
-  bytes: 73542954
-  retrieved_at: '2026-12-08T10:26:03+08:00'
-  url: https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-06.parquet
-  version: yellow 2025-06
-  note: null
 - path: data/raw/openmeteo_historical_weather/jinan_2024-12-25_2025-06-22.json
   source: openmeteo_historical_weather
-  sha256: 6ef5e7a98b70efeb1ba4e9a365ba1f944390a28eab77599ad07ce07bbf1863e0
-  bytes: 8099948
-  retrieved_at: '2026-12-08T22:16:26+08:00'
+  sha256: e8322f8b394c2f11e9d38604c279986f64b0a22d85dcc826de3519ec5344f325
+  bytes: 8099941
+  retrieved_at: '2026-12-09T15:22:52+08:00'
   url: https://archive-api.open-meteo.com/v1/archive
   version: oracle; 45 points; 2024-12-25..2025-06-22
   note: null
-- path: data/raw/openmeteo_historical_weather/nyc_2024-12-24_2025-07-01.json
-  source: openmeteo_historical_weather
-  sha256: 386fa9c7013f47905f20a45599a47780da871ad3d9c62bf38d74f9ed1206bea4
-  bytes: 6638438
-  retrieved_at: '2026-12-08T11:55:37+08:00'
-  url: https://archive-api.open-meteo.com/v1/archive
-  version: oracle; 35 points; 2024-12-24..2025-07-01
-  note: null
 - path: data/raw/openmeteo_previous_runs/jinan_2024-12-25_2025-06-22.json
   source: openmeteo_previous_runs
-  sha256: ee5a1cfee3458036136e18e6c2390056423e27b3cdce35ae5a5ec81d11afbe3c
+  sha256: cf2ea66e17b776e55fd6c640a8aea32952512349490420291084fa1ca01429a5
   bytes: 8109566
-  retrieved_at: '2026-12-08T22:16:21+08:00'
+  retrieved_at: '2026-12-09T15:22:43+08:00'
   url: https://previous-runs-api.open-meteo.com/v1/forecast
   version: fc_d1; 45 points; 2024-12-25..2025-06-22
-  note: null
-- path: data/raw/openmeteo_previous_runs/nyc_2024-12-24_2025-07-01.json
-  source: openmeteo_previous_runs
-  sha256: 7c95d926827e85480f365e1df0634be3b1b24c6e81d942419321172cb76b44e8
-  bytes: 6651923
-  retrieved_at: '2026-12-08T11:55:24+08:00'
-  url: https://previous-runs-api.open-meteo.com/v1/forecast
-  version: fc_d1; 35 points; 2024-12-24..2025-07-01
-  note: null
-- path: data/raw/osm_newyork_20250101/new-york-250101.osm.pbf
-  source: osm_newyork_20250101
-  sha256: 918bcd164fb4f95c94ef9d647c4e02478ab4a65f6eb7d12c6f954fc222f6b933
-  bytes: 458548655
-  retrieved_at: '2026-12-08T10:29:35+08:00'
-  url: https://download.geofabrik.de/north-america/us/new-york-250101.osm.pbf
-  version: Geofabrik dated extract 2025-01-01
   note: null
 - path: data/raw/osm_shandong_20250101/shandong-250101.osm.pbf
   source: osm_shandong_20250101
   sha256: fa701c69c857b5839e9bb3692d717ff59cbbef21157edd7ecbd7e56da9bb3b6d
   bytes: 61493643
-  retrieved_at: '2026-12-08T22:13:35+08:00'
+  retrieved_at: '2026-12-09T15:25:58+08:00'
   url: https://download.geofabrik.de/asia/china/shandong/shandong-250101.osm.pbf
-  version: null
+  version: shandong-250101.osm.pbf
   note: null

@@ -19,7 +19,7 @@ SEQ = LinearSegmentedColormap.from_list("seq_blue", ["#cce3fd", "#84b9f3", "#338
 DIV = LinearSegmentedColormap.from_list("div_blue_red", ["#1b64be", "#84b9f3", "#efefef", "#f5a3a3", "#c62f30"])
 
 plt.rcParams.update({
-    "font.family": ["Microsoft YaHei", "SimHei", "DejaVu Sans"],
+    "font.family": ["Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "DejaVu Sans"],
     "axes.unicode_minus": False,
     "font.size": 9,
     "axes.edgecolor": GRID,

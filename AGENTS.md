@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This file provides guidance to Codex (claude.ai/code) when working with code in this repository.
+This file provides guidance to Claude Code when working with code in this repository.
 
 ## Project
 
@@ -20,7 +20,7 @@ Reference documents in the repo root:
 - `国数立方・数据资源开发利用共创平台方案.docx` is the registration-stage proposal template. Most of it is still unfilled.
 - `SDP使用手册.docx` and `Setup_1.2.109.exe` are the manual and installer for the eTrust/SDP client. That client gives access to the platform's remote 开发环境 (after SDP login, through RDP or HTML5).
 
-Status: there is no code, build system or test suite yet. When you add them, update this file with the real commands.
+Status: all nine pipeline stages are implemented (`src/jinanflow/`), the container definition is `Dockerfile`, and `pytest` covers leakage, availability lags, AQ publication masking, 调休, folds and metrics. The order target needs an approved token (`.env`).
 
 ## Competition rules (breaking them invalidates results)
 

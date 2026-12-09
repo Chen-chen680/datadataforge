@@ -1,6 +1,6 @@
 # JinanFlow: development plan
 
-> **Update 2026-12-08 (Beijing).** Gate 1 failed for Jinan, so the main study now runs on NYC (see `PLAN.md` §0). The design, rules and stage structure below still apply; Jinan-specific sources and H3 cells are replaced by NYC sources and TLC taxi zones. The final requirement-to-evidence checklist is the appendix of `docs/技术报告.md`.
+> **Update.** The main study is Jinan on 网约车交易订单信息 (PLAN.md §0, decision 2026-12-08 22:00); the NYC prototype is archived in `configs/nyc_legacy.yaml` and `clean/nyc.py`. The design, rules and stage structure below apply unchanged.
 
 `PLAN.md` covers what is built and why. This file covers how: architecture, conventions, data contracts, pipeline stages, tests, work breakdown and milestones. `PLAN_REVIEW.md` explains which requirement each design choice serves.
 

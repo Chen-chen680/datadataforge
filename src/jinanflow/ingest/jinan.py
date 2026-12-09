@@ -13,7 +13,7 @@ import json
 from jinanflow.config import Config
 from jinanflow.ingest import openmeteo
 from jinanflow.ingest.http import download, fetch_bytes
-from jinanflow.provenance import register
+from jinanflow.provenance import load_sources, register
 
 SHANGHAI = dt.timezone(dt.timedelta(hours=8))
 
@@ -40,10 +40,21 @@ def fetch_meteostat(cfg: Config) -> None:
     print(f"[ingest] meteostat {sid}: {meta}")
 
 
+def fetch_osm(cfg: Config) -> None:
+    """Dated Shandong extract (61 MB): facilities, administrative areas and road centre lines."""
+    source_id = "osm_shandong_20250101"
+    url = load_sources(cfg)[source_id]["url"]
+    name = url.rsplit("/", 1)[-1]
+    path = download(url, cfg.path_for("raw") / source_id / name, skip_existing=True)
+    register(cfg, path, source_id, url=url, version=name, retrieved_at=_now())
+    print(f"[ingest] osm: {path.name} ({path.stat().st_size / 1e6:.0f} MB)")
+
+
 def run(cfg: Config) -> None:
     fetch_meteostat(cfg)
     for variant in ("fc_d1", "oracle"):
         path = openmeteo.fetch(cfg, variant)
         print(f"[ingest] open-meteo {variant}: {path.name}")
-    print("[ingest] portal files (AQ, bus stops) and OSM are fetched with jinanflow.ingest.jinan_portal / http;"
+    fetch_osm(cfg)
+    print("[ingest] portal files (AQ, bus stops) are fetched with jinanflow.ingest.jinan_portal;"
           " the order target needs approved credentials (jinanflow.ingest.jinan_orders)")

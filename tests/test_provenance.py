@@ -2,7 +2,8 @@ import pytest
 import yaml
 
 from jinanflow.config import Config
-from jinanflow.provenance import ProvenanceError, register, verify
+from jinanflow.context import RunContext
+from jinanflow.provenance import ProvenanceError, register, run, verify
 
 
 @pytest.fixture
@@ -68,3 +69,22 @@ def test_repo_sources_registry_is_complete():
         for field in ("name", "publisher", "role", "use", "license", "citation"):
             assert meta.get(field), f"{source_id} lacks {field}"
         assert meta["use"] in {"main", "reference", "fallback", "optional"}, source_id
+
+
+def test_stage_tolerates_registered_files_absent_here(cfg):
+    """A fresh clone has the record but not the raw data; that alone is not a failure."""
+    path = _raw_file(cfg)
+    register(cfg, path, "src_a")
+    path.unlink()
+    run(RunContext(cfg=cfg, git_sha="test"))
+
+
+def test_stage_rejects_checksum_mismatch_and_unregistered_files(cfg):
+    path = _raw_file(cfg)
+    register(cfg, path, "src_a")
+    path.write_text("tampered\n", encoding="utf-8")
+    with pytest.raises(ProvenanceError, match="checksum mismatch"):
+        run(RunContext(cfg=cfg, git_sha="test"))
+    _raw_file(cfg, "b.csv")
+    with pytest.raises(ProvenanceError, match="unregistered"):
+        run(RunContext(cfg=cfg, git_sha="test"))
