@@ -16,6 +16,8 @@ The pipeline fuses **Jinan (济南) ride-hailing pickups** with day-ahead weathe
 | 5. Comparison tables (overall and per condition) | `reports/results.md`, `reports/tables/*.csv` |
 | 6. Analysis report | `docs/分析报告.md`, figures in `reports/figures/` |
 
+提交物与验收标准的逐项对照、每项当前状态和生成命令见 `docs/提交清单对照.md`。
+
 ## Setup
 
 Python 3.11 (tested on Windows 11; the code has no OS-specific parts).
@@ -47,6 +49,7 @@ Only pickup time, pickup lon/lat, drop-off time, district code, settlement statu
 
 ```bash
 pytest                                              # leakage, availability lags, AQ publication masking, 调休, datum detection, folds, ...
+python scripts/smoke_pipeline.py                    # synthetic end-to-end (qc -> report), writes outside the repo
 python -m jinanflow.pipeline --stage all --dry-run  # every stage with its inputs and outputs
 
 # A) full reproduction (needs the approved order data above; everything else downloads without credentials)

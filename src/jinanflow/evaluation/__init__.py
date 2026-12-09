@@ -104,7 +104,10 @@ def run(ctx: RunContext) -> None:
 
     # 3) rolling origin and outage
     rolling = pd.read_parquet(rd / "rolling.parquet")
-    rolling.pivot(index="test", columns="experiment", values="mae").to_csv(tables / "rolling_origin_mae.csv")
+    if rolling.empty:  # a config without rolling_origin folds has nothing to report here
+        pd.DataFrame(columns=["test", *exps]).to_csv(tables / "rolling_origin_mae.csv", index=False)
+    else:
+        rolling.pivot(index="test", columns="experiment", values="mae").to_csv(tables / "rolling_origin_mae.csv")
     outage = pd.read_parquet(rd / "outage.parquet")
     om = outage.merge(test[["cell_id", "hour_utc"]], on=["cell_id", "hour_utc"])  # same rows as the main tables
     out_rows = [{"variant": "G0 (no external data), seed 1", "mae": float((om.y - om["pred_G0_seed1"]).abs().mean())},
@@ -165,4 +168,5 @@ def run(ctx: RunContext) -> None:
     summary["gain_ALL_overall"] = boot[(boot.experiment == MAIN_NEW) & (boot.slice == "overall")].iloc[0].to_dict()
     summary["shap_groups"] = shap_groups["share"].round(4).to_dict()
     (cfg.path_for("reports") / "eval_summary.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
-    print(mae[["overall", "weekday_peak", "weekend", "rain"]].round(3).to_string())
+    show = [c for c in ("overall", "weekday_peak", "weekend", "rain") if c in mae.columns]
+    print(mae[show].round(3).to_string())
